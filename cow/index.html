@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crossbred cow purchase tool</title>
+<meta name="format-detection" content="telephone=no">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Buy Cow">
+<meta name="theme-color" content="#0f5c4d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12302a" media="(prefers-color-scheme: dark)">
+
+<style>
+/* VOICE: a calm field notebook for a buyer at the seller's gate; plain words, one step at a time.
+   IDEA: a vet's purchase checklist clipped to a clipboard, with the price worked out at the bottom.
+   PICTURE: the live verdict and walk-away price beside the steps; the animal's milk curve on the money step.
+   COLOUR and TYPE: fodder green on paper white, warm amber for caution, red for stop; IBM Plex Sans, Noto Nastaliq for Urdu.
+   LAYOUT: steps on the left, live result on the right; on phones the result rides in a bottom bar. */
+:root{--bg:#eef3f0;--panel:#fff;--alt:#f6faf8;--ink:#14261f;--mute:#5b6e66;--line:#cfdad4;--acc:#0f5c4d;--acch:#0a4539;--accbg:#dcefe8;--warn:#a4560b;--warnbg:#fdf3e7;--bad:#a12d2d;--badbg:#fdeaea;--grid:#e2ebe6;--fill:rgba(15,92,77,.16);--past:rgba(91,110,102,.13);--dry:rgba(91,110,102,.10);--hot:rgba(214,120,30,.08);
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;color-scheme:light;
+ --hdr:#0f5c4d;--onacc:#fff;--ff:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--ffu:"Noto Nastaliq Urdu","IBM Plex Sans",system-ui,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a16;--panel:#16251f;--alt:#1c2e27;--ink:#e6f0eb;--mute:#93a79d;--line:#2b3f37;--acc:#5fd1b3;--acch:#7ae0c5;--accbg:#183a31;--warn:#e8a25a;--warnbg:#332414;--bad:#f08a8a;--badbg:#381c1c;--grid:#24362f;--fill:rgba(95,209,179,.18);--past:rgba(147,167,157,.13);--dry:rgba(147,167,157,.10);--hot:rgba(232,162,90,.08);--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--hdr:#12302a;--onacc:#06231b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a16;--panel:#16251f;--alt:#1c2e27;--ink:#e6f0eb;--mute:#93a79d;--line:#2b3f37;--acc:#5fd1b3;--acch:#7ae0c5;--accbg:#183a31;--warn:#e8a25a;--warnbg:#332414;--bad:#f08a8a;--badbg:#381c1c;--grid:#24362f;--fill:rgba(95,209,179,.18);--past:rgba(147,167,157,.13);--dry:rgba(147,167,157,.10);--hot:rgba(232,162,90,.08);--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--hdr:#12302a;--onacc:#06231b;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ff);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+:root[lang="ur"] body{font-family:var(--ffu);line-height:2}
+:root[lang="ur"] .num,:root[lang="ur"] input,:root[lang="ur"] td{font-family:var(--ff)}
+header.top{max-width:1320px;margin:0 auto;padding:calc(18px + var(--sat)) 20px 6px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.6vw,26px);line-height:1.15;margin:0 0 4px;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+header.top p{margin:0;color:var(--mute);font-size:13.5px;max-width:78ch}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);padding:9px 14px;min-height:44px;cursor:pointer}
+.btn:hover{background:var(--acch)}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--acc)}
+.btn.small{min-height:36px;padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--panel);color:var(--bad);border-color:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav.tabs{max-width:1320px;margin:0 auto;padding:6px 20px 0;display:flex;gap:6px;overflow-x:auto}
+nav.tabs button{flex:none;font:inherit;font-size:14px;font-weight:600;padding:10px 16px;min-height:44px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:transparent;color:var(--mute);cursor:pointer}
+nav.tabs button.on{background:var(--panel);color:var(--acc)}
+nav.tabs button{display:flex;align-items:center;gap:7px}
+.ic svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ts{display:none}
+button,.seg,nav.tabs{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.inst{max-width:1320px;margin:8px auto 0;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--accbg);border:1px solid var(--acc);border-radius:10px;font-size:14px;line-height:1.4}
+.inst b{display:block;margin-bottom:2px}
+.upd{position:fixed;z-index:80;inset-inline:12px;top:calc(10px + var(--sat));font:inherit;font-size:15px;font-weight:600;padding:12px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+.wrap1{max-width:1320px;margin:0 auto;padding:0 20px 40px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.tabbody{border-top:1px solid var(--line);padding-top:14px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;margin:14px 0 8px;font-weight:600}
+.stepper li{flex:none}
+.stepper{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0;list-style:none}
+.stepper button{flex:none;white-space:nowrap;display:flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+.stepper button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--alt);color:var(--ink);font-size:12px}
+.stepper button.on{border-color:var(--acc);color:var(--acc)}
+.stepper button.on .n{background:var(--acc);color:var(--onacc)}
+.stepper button.done .n{background:var(--accbg);color:var(--acc)}
+.stepper button.flag .n{background:var(--bad);color:var(--onacc)}
+.guide{background:var(--alt);border:1px solid var(--line);border-radius:9px;padding:10px 14px 10px;margin:0 0 14px}
+.guide b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.guide ol{margin:4px 0 0;padding-inline-start:20px}
+.guide li{margin:4px 0;font-size:14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;margin-bottom:12px}
+.f label{font-size:14px;font-weight:500;line-height:1.3}
+.f small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin-top:2px}
+.f.wide{grid-template-columns:minmax(0,1fr)}
+input[type=number],input[type=text],select,textarea{width:100%;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:500}
+input[type=number]{text-align:end;direction:ltr}
+textarea{resize:vertical;min-height:70px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:12px}
+.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--mute);padding:8px 10px;min-height:40px;border-radius:6px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--acc);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.lbl{font-size:13px;color:var(--mute);margin:2px 0 5px;display:block}
+.chk{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:12px}
+.chk>.q{font-weight:600;font-size:14.5px;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}
+.chk>.q span{font-weight:500;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.opts{display:grid;gap:6px}
+.opts button{text-align:start;font:inherit;font-size:14px;padding:9px 12px;min-height:44px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:9px;align-items:center}
+.opts button::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--panel)}
+.opts button.on{border-color:var(--acc);background:var(--accbg)}
+.opts button.on::before{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px var(--panel)}
+.opts button.unk{color:var(--mute)}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0;line-height:1.45}
+.box{border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-top:12px;background:var(--alt)}
+.box.ok{border-color:var(--acc);background:var(--accbg)}
+.box.warn{border-color:var(--warn);background:var(--warnbg)}
+.box.bad{border-color:var(--bad);background:var(--badbg)}
+.box ul{margin:6px 0 2px;padding-inline-start:20px}.box li{margin:4px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-child{border-top:0}
+.kv b{font-weight:600;text-align:end;white-space:nowrap}
+.ok{color:var(--acc)}.no{color:var(--bad)}.mid{color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--alt);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+.kpi .l{font-size:12.5px;color:var(--mute);font-weight:500}
+.kpi .v{font-size:clamp(18px,2.2vw,22px);font-weight:700;color:var(--acc);letter-spacing:-.015em;line-height:1.25;white-space:nowrap}
+.kpi .v.neg{color:var(--bad)}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
+.fig{position:relative;height:260px;margin-top:6px;direction:ltr}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:460px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:7px 10px;text-align:end;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:start}
+th{font-weight:600;color:var(--mute);background:var(--alt);position:sticky;top:0}
+tr.dry td{color:var(--mute);background:var(--alt)}
+tr.calve td{border-top:2px solid var(--acc)}
+/* side panel */
+.side{align-self:start}
+@media (min-width:981px){.side{position:sticky;top:12px}}
+.verdict{border-inline-start:5px solid var(--acc);background:var(--accbg);border-color:var(--acc)}
+.verdict.warn{border-inline-start-color:var(--warn);background:var(--warnbg);border-color:var(--warn)}
+.verdict.bad{border-inline-start-color:var(--bad);background:var(--badbg);border-color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:3px 9px;border-radius:5px;background:var(--acc);color:var(--onacc)}
+.verdict.warn .tag{background:var(--warn)}.verdict.bad .tag{background:var(--bad)}
+.bar{height:8px;border-radius:5px;background:var(--grid);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 6px}
+.price{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
+.price .l{font-size:12.5px;color:var(--mute)}
+.price .v{font-size:clamp(19px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.price.main{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.price.main .v{color:var(--acc)}
+.price.stop .v{color:var(--bad)}
+@media (max-width:600px){.prices{grid-template-columns:minmax(0,1fr)}}
+.sidep .row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+.sidep .row b{white-space:nowrap}
+.sidep .big{font-size:26px;font-weight:700;color:var(--acc);letter-spacing:-.02em;white-space:nowrap}
+/* compare cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 15px}
+.card.best{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card h3{margin:0 0 2px;font-size:15.5px;display:flex;gap:8px;align-items:center}
+.card h3 i{width:12px;height:12px;border-radius:3px;flex:none}
+.card .sub{color:var(--mute);font-size:12.5px;margin-bottom:6px}
+.card .big{font-size:24px;font-weight:700;color:var(--acc);letter-spacing:-.01em;white-space:nowrap}
+.card .big.neg{color:var(--bad)}
+.pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--alt);color:var(--mute);border:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}
+/* settings */
+.set td{white-space:normal;vertical-align:top}
+.set td.src{color:var(--mute);font-size:12.5px;min-width:220px;text-align:start}
+.set td input{min-width:90px}
+.set td:nth-child(2){width:130px}
+.arr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:4px 0}
+.arr label{font-size:11.5px;color:var(--mute);display:block;text-align:center}
+.arr input{min-height:40px;padding:6px;text-align:center}
+@media (max-width:700px){.set thead{display:none}.set tr{display:grid;grid-template-columns:minmax(0,1fr) 120px;padding:8px 0;border-bottom:1px solid var(--line)}.set td{border:0;padding:3px 4px}.set td.src{grid-column:1/-1;min-width:0}.set td[colspan]{grid-column:1/-1}.set td:nth-child(3){display:none}}
+/* phone: app shell (top app bar, bottom tab bar, verdict bar above it) */
+#mob{display:none}
+@media (max-width:980px){
+ html{background:var(--bg)}
+ body{font-size:16px;padding-bottom:calc(132px + var(--sab))}
+ header.top{position:sticky;top:0;z-index:55;max-width:none;margin:0;padding:calc(8px + var(--sat)) 14px 9px;align-items:center;flex-wrap:nowrap;background:var(--hdr);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+ header.top h1{font-size:19px;margin:0;color:#fff}
+ header.top p{display:none}
+ h1 .tl{display:none}h1 .ts{display:inline}
+ #langBtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;min-height:38px;padding:6px 14px;font-size:14px;border-radius:99px}
+ nav.tabs{position:fixed;z-index:60;inset-inline:0;bottom:0;max-width:none;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:3px 6px calc(3px + var(--sab));background:var(--panel);border-top:1px solid var(--line);overflow:visible}
+ nav.tabs button{flex-direction:column;justify-content:center;gap:2px;border:0;border-radius:10px;background:transparent;min-height:52px;padding:5px 2px;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.2}
+ nav.tabs button.on{background:transparent;color:var(--acc)}
+ nav.tabs .ic svg{width:25px;height:25px}
+ nav.tabs .tl{display:none}nav.tabs .ts{display:block}
+ :root[lang="ur"] nav.tabs button{font-size:12px;line-height:1.5}
+ .tabbody{border-top:0;padding-top:0}
+ .wrap,.wrap1{padding:12px 12px 20px}
+ .inst{margin:10px 12px 0}
+ .panel{padding:15px 14px;border-radius:14px}
+ .f{grid-template-columns:minmax(0,1fr) 132px}
+ .f label{font-size:15.5px}.f small{font-size:13.5px}
+ .lbl{font-size:14px}
+ input[type=number],input[type=text],select,textarea{min-height:48px;font-size:17px;border-radius:10px}
+ .btn{min-height:48px;font-size:15.5px;border-radius:12px;padding:10px 16px}
+ .btn.small{min-height:40px;font-size:14px;border-radius:10px}
+ .btn:active,.opts button:active,.seg button:active,nav.tabs button:active{opacity:.75}
+ .seg{border-radius:12px}.seg button{min-height:44px;font-size:15px;border-radius:9px}
+ .chk{border-radius:12px;padding:12px}
+ .chk>.q{font-size:16px}.chk>.q span{font-size:13px}
+ .opts button{min-height:52px;font-size:15.5px;border-radius:10px;padding:10px 12px}
+ .opts button::before{width:20px;height:20px}
+ .guide{border-radius:12px}.guide li{font-size:15px}.guide b{font-size:14px}
+ .note{font-size:14px}.kv{font-size:15px}
+ .kpi{border-radius:12px}.kpi .l{font-size:13px}.kpi .s{font-size:13px}
+ .legend{font-size:13px}table{font-size:13.5px}
+ h2{font-size:18px}
+ .stepper{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;overflow:visible;padding:0 0 12px}
+ .stepper li{flex:initial}
+ .stepper button{width:100%;justify-content:center;padding:0;min-height:44px;border-radius:12px}
+ .stepper button .sl{display:none}
+ .stepper button .n{width:28px;height:28px;font-size:14px}
+ .stepnav .btn{flex:1 1 auto}
+ #mob{display:flex;position:fixed;inset-inline:0;bottom:calc(59px + var(--sab));z-index:58;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--panel);border-top:3px solid var(--acc);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+ #mob.warn{border-top-color:var(--warn)}#mob.bad{border-top-color:var(--bad)}
+ #mob .t{font-size:13px;line-height:1.3;color:var(--mute)}#mob .t b{display:block;color:var(--ink);font-size:14px}
+ #mob .b{display:flex;gap:6px;flex:none}
+ #mob .btn.small{min-height:44px;min-width:48px;font-size:15px}
+ :root[lang="ur"] #mob .t{line-height:1.7}
+ .side .sidep{display:none}
+}
+@media (max-width:600px){.f{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .v{font-size:18px}}
+@media (max-width:980px) and (max-height:500px){body{padding-bottom:calc(104px + var(--sab))}nav.tabs button{min-height:40px;flex-direction:row;gap:6px}nav.tabs .ic svg{width:20px;height:20px}#mob{bottom:calc(47px + var(--sab));padding:4px 12px}header.top{position:static}}
+@media print{header.top .btn,nav.tabs,#mob,.stepnav,.stepper,.inst,.upd{display:none}}
+</style>
+<style>:root{--ff:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;--ffu:"Noto Nastaliq Urdu",-apple-system,system-ui,sans-serif}</style>
+</head>
+<body>
+<header class="top"><div><h1 id="h1"></h1><p id="sub"></p></div><button type="button" class="btn ghost small" id="langBtn"></button></header>
+<nav class="tabs" id="tabs"></nav>
+<div id="app"></div>
+<div id="mob"></div>
+<script>
+{
+const SP="cow",APP=true;
+// ===== Species profiles, biology settings with sources, inspection checks =====
+const DPM=30.4375;
+const MON=[["Jan","جنوری"],["Feb","فروری"],["Mar","مارچ"],["Apr","اپریل"],["May","مئی"],["Jun","جون"],["Jul","جولائی"],["Aug","اگست"],["Sep","ستمبر"],["Oct","اکتوبر"],["Nov","نومبر"],["Dec","دسمبر"]];
+const PROFS={
+ cow:{
+  name:["Crossbred cow","کراس بریڈ گائے"],an:["cow","گائے"],
+  title:["Crossbred cow purchase tool","کراس بریڈ گائے کی خریداری کا ٹول"],short:["Buy a cow","گائے کی خریداری"],
+  sub:["Check a cow step by step at the seller's, see what she can earn, and get a recommended price. Defaults are conservative for Lahore; every number can be changed in Settings.","بیچنے والے کے پاس گائے کو قدم بہ قدم جانچیں، دیکھیں وہ کتنا کما سکتی ہے، اور تجویز کردہ قیمت لیں۔ اندازے لاہور کے لحاظ سے محتاط ہیں؛ ہر عدد سیٹنگز میں بدلا جا سکتا ہے۔"],
+  heifer:["Pregnant heifer","گابھن بچھیا"],calfF:["Female calf","بچھڑی"],calfM:["Male calf","بچھڑا"],
+  temp:"38.0–39.3 °C",prime:4,defYield:20,defPrice:800000,
+  vacc:["FMD every 6 months, HS before the monsoon, LSD (lumpy skin) yearly","منہ کھر (FMD) ہر 6 ماہ، گل گھوٹو (HS) برسات سے پہلے، لمپی سکن (LSD) سالانہ"],
+  teeth:["Front lower teeth: 2 broad teeth ≈ 2 years, 4 ≈ 2.5–3, 6 ≈ 3–3.5, 8 (full mouth) ≈ 4+. A cow on her 2nd calving is usually about 4 years old (full mouth). Worn, short teeth mean an old cow.","نیچے کے اگلے دانت: 2 چوڑے دانت ≈ 2 سال، 4 ≈ 2.5–3، 6 ≈ 3–3.5، 8 (کھیرا پورا) ≈ 4 سال سے زیادہ۔ دوسرے بیانے والی گائے عموماً 4 سال کی ہوتی ہے۔ گھسے ہوئے چھوٹے دانت بوڑھی گائے کی نشانی ہیں۔"],
+  breedNote:["Crossbred cows conceive less in May–September heat. A cow that calves in March–April will be bred in the hottest months, so expect a longer gap to her next calving.","کراس بریڈ گائیں مئی تا ستمبر کی گرمی میں کم گابھن ہوتی ہیں۔ مارچ اپریل میں بیانے والی گائے سخت گرمی میں ہیٹ پر آئے گی، اس لیے اگلے بیانے میں زیادہ وقفہ متوقع ہے۔"],
+  letNote:["","" ],
+  samples:[
+   {name:"Cow A · 2nd calving · 20 L",status:"milk",parity:2,dim:20,yieldL:20,price:800000},
+   {name:"Cow B · 1st calving · 15 L",status:"milk",parity:1,dim:30,yieldL:15,price:700000},
+   {name:"Cow C · 3rd calving · 25 L",status:"milk",parity:3,dim:25,yieldL:25,price:1000000}]
+ },
+ buf:{
+  name:["Nili-Ravi buffalo","نیلی راوی بھینس"],an:["buffalo","بھینس"],
+  title:["Buffalo purchase tool","بھینس کی خریداری کا ٹول"],short:["Buy a buffalo","بھینس کی خریداری"],
+  sub:["Check a buffalo step by step at the seller's, see what she can earn, and get a recommended price. Defaults are conservative for Lahore; every number can be changed in Settings.","بیچنے والے کے پاس بھینس کو قدم بہ قدم جانچیں، دیکھیں وہ کتنا کما سکتی ہے، اور تجویز کردہ قیمت لیں۔ اندازے لاہور کے لحاظ سے محتاط ہیں؛ ہر عدد سیٹنگز میں بدلا جا سکتا ہے۔"],
+  heifer:["Pregnant heifer (jhoti)","گابھن جھوٹی"],calfF:["Female calf (katti)","کٹی"],calfM:["Male calf (katta)","کٹا"],
+  temp:"37.5–38.9 °C",prime:5,defYield:14,defPrice:800000,
+  vacc:["FMD every 6 months, HS before the monsoon, BQ yearly","منہ کھر (FMD) ہر 6 ماہ، گل گھوٹو (HS) برسات سے پہلے، چھڑ ماروں (BQ) سالانہ"],
+  teeth:["Front lower teeth: buffaloes get each pair about 6–12 months later than cows. 2 broad teeth ≈ 2.5–3 years, 4 ≈ 3–3.5, 6 ≈ 4, 8 (full mouth) ≈ 4.5–5+. A buffalo on her 2nd calving is usually 5–6 years old.","نیچے کے اگلے دانت: بھینس میں ہر جوڑا گائے سے 6 تا 12 ماہ دیر سے آتا ہے۔ 2 چوڑے دانت ≈ 2.5–3 سال، 4 ≈ 3–3.5، 6 ≈ 4، 8 (کھیرا پورا) ≈ 4.5–5 سال سے زیادہ۔ دوسرے بیانے والی بھینس عموماً 5–6 سال کی ہوتی ہے۔"],
+  breedNote:["Buffaloes breed mostly from August to February. They often show silent heat (weak signs, mostly at night) and rarely conceive in May–July. A buffalo that calves in winter is bred in spring and summer, so her next calving can be 16–18 months away.","بھینسیں زیادہ تر اگست سے فروری تک گابھن ہوتی ہیں۔ ان میں اکثر خاموش ہیٹ ہوتی ہے (کمزور نشانیاں، زیادہ تر رات کو) اور مئی تا جولائی میں بہت کم ٹھہرتی ہیں۔ سردیوں میں بیانے والی بھینس بہار اور گرمی میں ہیٹ پر آئے گی، اس لیے اگلا بیانہ 16–18 ماہ بعد ہو سکتا ہے۔"],
+  letNote:["Many buffaloes let milk down only with the calf beside them. That is normal, not a fault.","بہت سی بھینسیں صرف کٹے کے پاس ہونے پر دودھ اتارتی ہیں۔ یہ عام بات ہے، نقص نہیں۔"],
+  samples:[
+   {name:"20 L buffalo",status:"milk",parity:3,dim:30,yieldL:20,price:900000},
+   {name:"15 L buffalo",status:"milk",parity:2,dim:30,yieldL:15,price:700000},
+   {name:"10 L buffalo",status:"milk",parity:2,dim:30,yieldL:10,price:400000}]
+ }
+};
+const PROF=PROFS[SP];
+
+// Biology and money settings. g: group. cow/buf: defaults. s: where the default comes from.
+const BIO=[
+ // --- Lactation and milk curve
+ {k:"lact",g:"lact",cow:305,buf:270,l:["Normal lactation length","دودھ کے دور کی عام لمبائی"],u:["days","دن"],
+  s:{cow:"Standard 305-day lactation, as in your farm plan.",buf:"BRI Pattoki Nili-Ravi herd 2010–18: 267 days (J. Anim. Plant Sci., as-19-0012)."}},
+ {k:"lactMax",g:"lact",cow:365,buf:300,l:["Longest she is milked if she conceives late","دیر سے گابھن ہونے پر زیادہ سے زیادہ دودھ کے دن"],u:["days","دن"],
+  s:{cow:"Estimate: crossbreds keep milking until the dry-off before the next calving, up to about a year.",buf:"Buffaloes dry off on their own. BRI Pattoki dry periods average 279 days because of late conception."}},
+ {k:"dryT",g:"lact",cow:60,buf:75,l:["Dry period before the next calving","اگلے بیانے سے پہلے خشک مدت"],u:["days","دن"],
+  s:{cow:"Your farm plan and standard advice: 60 days.",buf:"Standard advice 60–90 days."}},
+ {k:"peakDay",g:"lact",cow:50,buf:45,l:["Peak milk comes on day","دودھ کی چوٹی کس دن"],u:["after calving","بیانے کے بعد"],
+  s:{cow:"Crossbred cows peak 6–8 weeks after calving.",buf:"Nili-Ravi buffaloes peak 5–8 weeks after calving."}},
+ {k:"end1",g:"lact",cow:40,buf:30,l:["1st lactation: milk at end of a normal lactation","پہلا دور: عام دور کے آخر میں دودھ"],u:["% of peak","چوٹی کا %"],
+  s:{cow:"First calvers hold their milk longer. 40% gives about 225 × peak in 305 days, inside the usual 200–230 × peak.",buf:"Matches ICAR-CIRB Nili-Ravi first lactations: about 1,700 kg in 305 days from an 8.7 kg peak (≈195 × peak) (Front. Anim. Sci. 2023)."}},
+ {k:"endN",g:"lact",cow:30,buf:26,l:["Later lactations: milk at end of a normal lactation","بعد کے دور: عام دور کے آخر میں دودھ"],u:["% of peak","چوٹی کا %"],
+  s:{cow:"Gives about 205 × peak for mature cows (rule of thumb: 200 × peak).",buf:"Later lactations fall a little faster: about 175 × peak over 270 days."}},
+ {k:"peakCap",g:"lact",cow:40,buf:22,l:["Highest realistic peak","زیادہ سے زیادہ ممکنہ چوٹی"],u:["L/day","لیٹر/دن"],
+  s:{cow:"Safety cap so that a late-lactation reading cannot imply an impossible peak in later lactations.",buf:"Safety cap so that a late-lactation reading cannot imply an impossible peak in later lactations."}},
+ {k:"heat",g:"lact",cow:10,buf:6,l:["Summer heat milk loss, Jun–Aug (half in May and Sep)","گرمی میں دودھ کی کمی، جون تا اگست (مئی اور ستمبر میں آدھی)"],u:["%","%"],
+  s:{cow:"Lahore is above the heat-stress line from May to September; HF crosses lose 10–20% of their milk without cooling. Set 0 for a cooled shed. The quoted yield is corrected for the month it was measured in.",buf:"Buffaloes cope better if they can wallow or get showers; set 0 if they do. The quoted yield is corrected for the month it was measured in."}},
+ {k:"pm",g:"lact",arr:8,cow:[83,95,100,100,97,93,88,84],buf:[80,90,96,100,100,97,94,90],l:["Milk by lactation number (1st to 8th)","دور نمبر کے لحاظ سے دودھ (پہلا تا آٹھواں)"],u:["% of best","بہترین کا %"],
+  s:{cow:"Your farm plan: 7,500 L first vs 9,000 L later lactations = 83%. Crossbreds peak in the 3rd–4th lactation.",buf:"Buffaloes peak later, in the 4th–5th lactation, and decline slowly."}},
+ // --- Breeding and heat
+ {k:"gest",g:"breed",cow:280,buf:310,l:["Pregnancy length","حمل کی مدت"],u:["days","دن"],
+  s:{cow:"HF × Sahiwal crosses: 279–283 days.",buf:"Nili-Ravi: 305–315 days."}},
+ {k:"vwp",g:"breed",cow:50,buf:60,l:["Earliest breeding after calving","بیانے کے بعد پہلی بار ملاپ"],u:["days","دن"],
+  s:{cow:"Usual waiting period of 45–60 days.",buf:"Buffaloes come on heat later; ICAR-CIRB found 78–135 days to first service, depending on calving season."}},
+ {k:"cycle",g:"breed",cow:21,buf:21,l:["Heat cycle","ہیٹ کا چکر"],u:["days","دن"],
+  s:{cow:"Normal oestrous cycle: 21 days (18–24).",buf:"Normal oestrous cycle: 21 days (18–24)."}},
+ {k:"hdr",g:"breed",cow:50,buf:45,l:["Heats you will actually spot","کتنی ہیٹ آپ واقعی پکڑیں گے"],u:["%","%"],
+  s:{cow:"Typical small-farm heat detection is 50–60%.",buf:"Buffaloes often show silent heat (weak signs, mostly at night), so fewer heats are spotted."}},
+ {k:"cr",g:"breed",cow:45,buf:45,l:["Chance one service makes her pregnant","ایک ملاپ سے گابھن ہونے کا امکان"],u:["%","%"],
+  s:{cow:"Pakistani HF × Sahiwal herds need 2.15–2.2 services per pregnancy (UAF study) ≈ 45%.",buf:"AI or bull service in Punjab buffaloes: about 40–50%."}},
+ {k:"openCap",g:"breed",cow:240,buf:300,l:["Give up and sell if not pregnant by day","اگر اس دن تک گابھن نہ ہو تو بیچ دیں"],u:["after calving","بیانے کے بعد"],
+  s:{cow:"Estimate: a cow still open after 8 months is a repeat breeder.",buf:"Estimate: buffaloes are given longer because of seasonal breeding."}},
+ {k:"season",g:"breed",arr:12,cow:[100,100,95,85,70,60,60,65,80,95,100,100],buf:[100,90,70,50,35,30,40,65,90,100,100,100],l:["Breeding success by month (Jan to Dec)","مہینے کے لحاظ سے گابھن ہونے کی کامیابی (جنوری تا دسمبر)"],u:["% of best","بہترین کا %"],
+  s:{cow:"Estimate: heat stress lowers conception from May to September in Lahore.",buf:"Set so that buffaloes calving in winter take about 50 days longer to calve again than late-summer calvers. BRI Pattoki found 532 vs 451 days; ICAR-CIRB found conception highest in winter."}},
+ {k:"fixedCI",g:"breed",cow:0,buf:0,l:["Fixed calving interval (0 = work it out from breeding)","مقررہ بیانے کا وقفہ (0 = ملاپ کے حساب سے)"],u:["days","دن"],
+  s:{cow:"With 0, the tool works out the gap from the heat, conception and season settings above (about 13–14 months). Put 365 to match your farm plan's 12-month cycle.",buf:"With 0, the tool works out the gap from the heat, conception and season settings above (about 16 months, like BRI Pattoki's 485 days)."}},
+ {k:"female",g:"breed",cow:50,buf:50,l:["Calves born female","مادہ بچے"],u:["%","%"],
+  s:{cow:"50% with normal semen; about 90% with sexed semen.",buf:"50% with normal semen or a bull."}},
+ // --- Life cycle and young stock
+ {k:"afc",g:"life",cow:30,buf:45,l:["Age at first calving","پہلے بیانے کی عمر"],u:["months","ماہ"],
+  s:{cow:"Pakistani HF × Sahiwal research herds: 34–36 months; well-reared heifers: 26–30. Sets how long a female calf takes to become a pregnant heifer.",buf:"BRI Pattoki: 46.5 months; ICAR-CIRB: 45 months. Sets how long a female calf takes to become a pregnant heifer."}},
+ {k:"cullLact",g:"life",cow:6,buf:8,l:["Sell her after lactation number","اس دور کے بعد بیچ دیں"],u:["","" ],
+  s:{cow:"Your farm plan: cull after the 6th lactation.",buf:"Estimate: buffaloes stay productive longer than crossbred cows."}},
+ {k:"cullVal",g:"life",cow:250000,buf:300000,l:["Cull (meat) value","گوشت کے لیے فروخت کی قیمت"],u:["Rs","روپے"],
+  s:{cow:"Estimate from Lahore cattle markets in 2026, where ordinary bulls start near Rs 250,000. Your farm plan uses Rs 700,000 for heavy HF cows. Also the floor for any animal's value.",buf:"Estimate from Lahore cattle markets in 2026. Also the floor for any animal's value."}},
+ {k:"mort",g:"life",cow:4,buf:4,l:["Death and disease loss per year","سالانہ موت اور بیماری کا نقصان"],u:["% of value","قیمت کا %"],
+  s:{cow:"Your earlier calculator. Your farm plan uses 5% in year 1 and 3% after.",buf:"Your earlier calculator."}},
+ {k:"calfSurv",g:"life",cow:90,buf:85,l:["Calves that survive to heifer age","بچے جو بچھیا کی عمر تک زندہ رہیں"],u:["%","%"],
+  s:{cow:"Your earlier calculator.",buf:"Buffalo calf losses are higher in Pakistani herds, especially in the first 3 months."}},
+ {k:"calfNew",g:"life",cow:35000,buf:45000,l:["Female calf value at birth","پیدائش پر بچھڑی کی قیمت"],u:["Rs","روپے"],
+  s:{cow:"Your earlier calculator. Also the value of the calf that market price points include.",buf:"Your earlier calculator. Also the value of the calf that market price points include."}},
+ {k:"maleCalf",g:"life",cow:20000,buf:25000,l:["Male calf sale value (sold young)","نر بچے کی فروخت (کم عمری میں)"],u:["Rs","روپے"],
+  s:{cow:"Your farm plan: male calves sold at Rs 20,000.",buf:"Your earlier calculator."}},
+ {k:"phVal",g:"life",cow:320000,buf:400000,l:["Value of a home-reared pregnant heifer","گھر کی پلی گابھن بچھیا کی قیمت"],u:["Rs","روپے"],
+  s:{cow:"Your earlier calculator (local animals). Corporate HF heifers cost Rs 1.0–1.3 million (the rate card you shared).",buf:"Your earlier calculator."}},
+ {k:"rear",g:"life",cow:5000,buf:5000,l:["Calf and heifer rearing cost","بچے کی پرورش کا خرچ"],u:["Rs/month","روپے/ماہ"],
+  s:{cow:"Your earlier calculator.",buf:"Your earlier calculator."}},
+ // --- Money
+ {k:"milkP",g:"money",cow:200,buf:250,l:["Milk sale price","دودھ کی فروخت قیمت"],u:["Rs/L","روپے/لیٹر"],
+  s:{cow:"Your farm-gate rate: Rs 8,000 per maund of 40 L.",buf:"Your farm-gate rate: Rs 10,000 per maund of 40 L."}},
+ {k:"feedL",g:"money",cow:45,buf:55,l:["Feed per litre of milk","فی لیٹر دودھ خوراک"],u:["Rs/L","روپے/لیٹر"],
+  s:{cow:"About 0.4 kg concentrate per litre at Vanda Rs 115/kg (your farm plan price).",buf:"Buffalo milk is richer (6–7% fat), so about 0.5 kg concentrate per litre."}},
+ {k:"maint",g:"money",cow:700,buf:750,l:["Basic daily ration, milking or dry","بنیادی روزانہ خوراک، دودھ یا خشک"],u:["Rs/day","روپے/دن"],
+  s:{cow:"Your earlier calculator. Check: 20 kg silage at Rs 23 + 3 kg straw at Rs 20 + 1.5 kg Vanda at Rs 115 ≈ Rs 690.",buf:"Your earlier calculator. Buffaloes are heavier (550–600 kg) and eat more."}},
+ {k:"over",g:"money",cow:12000,buf:12000,l:["Labour, vet, power and shed","مزدوری، ڈاکٹر، بجلی اور شیڈ"],u:["Rs/month","روپے/ماہ"],
+  s:{cow:"Your farm plan rates (a worker at Rs 50,000 per 10 animals, vet and medicine Rs 1,500, power about Rs 2,500) come to about Rs 9,000; small herds pay more. Your earlier calculator used Rs 15,000.",buf:"Hand milking takes more labour. Your farm plan rates come to about Rs 9,000; small herds pay more. Your earlier calculator used Rs 15,000."}},
+ {k:"ai",g:"money",cow:15000,buf:5000,l:["Breeding cost per pregnancy","فی حمل ملاپ کا خرچ"],u:["Rs","روپے"],
+  s:{cow:"Your farm plan: Rs 15,000 per pregnancy (AI and semen).",buf:"Estimate: 2–3 services with local semen or a bull."}},
+ {k:"b1L",g:"mkt",cow:15,buf:12,l:["Price point 1: milk","قیمت نقطہ 1: دودھ"],u:["L/day","لیٹر/دن"],s:{cow:"",buf:""}},
+ {k:"b1P",g:"mkt",cow:700000,buf:700000,l:["Price point 1: price","قیمت نقطہ 1: قیمت"],u:["Rs","روپے"],s:{cow:"",buf:""}},
+ {k:"b2L",g:"mkt",cow:20,buf:14,l:["Price point 2: milk","قیمت نقطہ 2: دودھ"],u:["L/day","لیٹر/دن"],s:{cow:"",buf:""}},
+ {k:"b2P",g:"mkt",cow:800000,buf:800000,l:["Price point 2: price","قیمت نقطہ 2: قیمت"],u:["Rs","روپے"],s:{cow:"",buf:""}},
+ {k:"b3L",g:"mkt",cow:25,buf:16,l:["Price point 3: milk","قیمت نقطہ 3: دودھ"],u:["L/day","لیٹر/دن"],s:{cow:"",buf:""}},
+ {k:"b3P",g:"mkt",cow:1000000,buf:900000,l:["Price point 3: price","قیمت نقطہ 3: قیمت"],u:["Rs","روپے"],s:{cow:"",buf:""}},
+ {k:"hfac",g:"mkt",cow:85,buf:85,l:["Pregnant heifer price vs a fresh animal of the same yield","اسی دودھ کی تازہ سوئی کے مقابلے میں گابھن بچھیا کی قیمت"],u:["%","%"],
+  s:{cow:"Estimate. A 32 L-peak HF heifer comes to about Rs 1.0 million, close to corporate rates.",buf:"Estimate."}}
+];
+const BIO_GROUPS=[
+ ["lact",["Lactation and milk curve","دودھ کا دور اور دودھ کا خط"]],
+ ["breed",["Breeding and heat","ملاپ اور ہیٹ"]],
+ ["life",["Life cycle and young stock","زندگی کا چکر اور بچے"]],
+ ["money",["Milk price and running costs","دودھ کی قیمت اور روزمرہ خرچ"]],
+ ["mkt",["Market price points: fresh animal with calf at foot, on her best day","مارکیٹ قیمت: تازہ سوئی، ساتھ بچہ، بہترین دن کا دودھ"]]
+];
+const MKT_SRC=["Your on-site price points from the earlier calculator. The tool draws a line through them to price any yield, then lowers it for late lactation, a dry animal, age and a missing calf.","پچھلے کیلکولیٹر سے آپ کے موقع کے قیمت نقطے۔ ٹول ان سے ہر دودھ کی قیمت نکالتا ہے، پھر دیر کے دور، خشک جانور، عمر اور بچہ نہ ہونے پر کم کرتا ہے۔"];
+const FARM_PLAN={fixedCI:365,lact:305,dryT:60,lactMax:305,heat:0,afc:22,cullLact:6,cullVal:700000,phVal:1000000,milkP:200,ai:15000,maleCalf:20000,mort:4};
+
+// Inspection checks. o: [value, English, Urdu, score (number or {cow,buf}), effects]
+// effects: y = milk factor, cr = conception factor, delay = extra open days, age = extra lactations for value
+// crit / warn: messages by option value
+const CHECKS=[
+ {id:"milkEv",st:2,l:["How did you measure her milk?","آپ نے اس کا دودھ کیسے ناپا؟"],o:[
+  ["days2","Watched her milked out on two days and measured it","دو دن خود پورا دودھ نکلواتے دیکھا اور ناپا",10,{y:1}],
+  ["day1","Watched one full day: evening, then next morning","ایک پورا دن خود دیکھا: شام پھر اگلی صبح",8,{y:.95}],
+  ["once","Saw one milking only","صرف ایک وقت کا دودھ دیکھا",4,{y:.88}],
+  ["unk","Seller's word only","صرف بیچنے والے کی بات",0,{y:.8}]],
+  warn:{once:["One milking can be inflated if the seller skipped the milking before it. Measure a full day.","اگر بیچنے والے نے پچھلا دودھ نہ نکالا ہو تو ایک وقت کا دودھ زیادہ دکھتا ہے۔ پورا دن ناپیں۔"],
+        unk:["Milk is not verified, so the money figures use 80% of the stated yield.","دودھ کی تصدیق نہیں ہوئی، اس لیے حساب میں بتائے گئے دودھ کا 80% لیا گیا ہے۔"]}},
+ {id:"udder",st:2,l:["Udder and teats after milking","دودھ نکالنے کے بعد تھن اور حوانہ"],o:[
+  ["good","All four teats give milk; udder soft and empty","چاروں تھن دودھ دیتے ہیں؛ حوانہ نرم اور خالی",12,{}],
+  ["minor","Small issue: old teat injury or uneven quarters","معمولی مسئلہ: پرانی چوٹ یا تھن برابر نہیں",7,{}],
+  ["blind","One quarter blind, hard or not milking","ایک تھن بند، سخت یا دودھ نہیں دیتا",2,{y:.75}],
+  ["hot","A quarter is hot, swollen or painful","کوئی تھن گرم، سوجا ہوا یا درد والا",0,{y:.85}],
+  ["unk","Not checked","نہیں دیکھا",1,{}]],
+  warn:{blind:["One quarter is lost: expect about 25% less milk for life, and price her that way.","ایک تھن ضائع ہے: ساری عمر تقریباً 25% کم دودھ، قیمت اسی حساب سے لگائیں۔"]},
+  crit:{hot:["Hot, swollen or painful quarter means mastitis now. Do not buy until a vet clears her.","گرم، سوجا یا درد والا تھن یعنی ابھی ساڑو (ماسٹائٹس) ہے۔ ڈاکٹر کی کلیئرنس کے بغیر نہ خریدیں۔"]}},
+ {id:"surf",st:2,l:["Surf field test for hidden mastitis","چھپے ساڑو کے لیے سرف ٹیسٹ"],o:[
+  ["neg","No gel in any quarter","کسی تھن میں جیل نہیں",10,{}],
+  ["trace","Slight thickening in one quarter","ایک تھن میں ہلکا گاڑھا پن",6,{y:.97}],
+  ["pos","Gel or strings in one quarter","ایک تھن میں جیل یا تار",2,{y:.9}],
+  ["pos2","Gel in two or more quarters","دو یا زیادہ تھنوں میں جیل",0,{y:.85}],
+  ["unk","Not done","نہیں کیا",2,{}]],
+  warn:{pos:["Hidden mastitis in one quarter: ask for treatment and a re-test before paying, or lower the price.","ایک تھن میں چھپا ساڑو: ادائیگی سے پہلے علاج اور دوبارہ ٹیسٹ کروائیں، یا قیمت کم کریں۔"]},
+  crit:{pos2:["Hidden mastitis in two or more quarters is a high risk of chronic mastitis. Hold until a vet re-tests.","دو یا زیادہ تھنوں میں چھپا ساڑو پرانے ساڑو کا بڑا خطرہ ہے۔ ڈاکٹر کے دوبارہ ٹیسٹ تک رکیں۔"]}},
+ {id:"letdown",st:2,l:["How she lets her milk down","دودھ کیسے اتارتی ہے"],o:[
+  ["easy","Calmly, by hand or machine, no injection","آرام سے، ہاتھ یا مشین سے، ٹیکے کے بغیر",6,{}],
+  ["calf","Only with her calf beside her","صرف بچے کے پاس ہونے پر",{cow:4,buf:5},{}],
+  ["oxy","Only after an oxytocin injection","صرف آکسیٹوسن ٹیکے کے بعد",1,{y:.9}],
+  ["kick","Restless or kicks during milking","بے چین یا دودھ نکالتے لات مارتی ہے",2,{}],
+  ["unk","Not seen","نہیں دیکھا",1,{}]],
+  warn:{oxy:["Depends on oxytocin injections: her milk will fall when they stop, and the injections harm fertility. The money figures cut her milk by 10%.","آکسیٹوسن ٹیکوں کی عادی ہے: ٹیکے بند ہونے پر دودھ گرے گا اور یہ ٹیکے گابھن ہونے کو نقصان دیتے ہیں۔ حساب میں دودھ 10% کم لیا گیا ہے۔"],
+        kick:["A difficult milker costs labour and may hide pain in the udder or feet.","مشکل سے دودھ دینے والی جانور مزدوری بڑھاتی ہے اور حوانے یا پاؤں کا درد چھپا ہو سکتا ہے۔"]}},
+ {id:"walk",st:3,l:["Walking and feet","چال اور پاؤں"],o:[
+  ["sound","Walks evenly, back level, no limp","برابر چلتی ہے، کمر سیدھی، لنگڑاہٹ نہیں",10,{}],
+  ["mild","Slight limp or uneven steps","ہلکی لنگڑاہٹ یا قدم برابر نہیں",6,{}],
+  ["mod","Clear limp, arched back","واضح لنگڑاہٹ، کمر جھکی ہوئی",2,{}],
+  ["sev","Can hardly walk","مشکل سے چلتی ہے",0,{}],
+  ["unk","Not seen","نہیں دیکھا",1,{}]],
+  warn:{mod:["Lameness cuts milk and fertility. Get a vet's view and price it in.","لنگڑاہٹ دودھ اور گابھن ہونے دونوں کو کم کرتی ہے۔ ڈاکٹر کی رائے لیں اور قیمت میں شامل کریں۔"]},
+  crit:{sev:["Severe lameness: do not buy without a vet's diagnosis.","شدید لنگڑاہٹ: ڈاکٹر کی تشخیص کے بغیر نہ خریدیں۔"]}},
+ {id:"bcs",st:3,l:["Body condition","جسمانی حالت"],o:[
+  ["ideal","Ribs just covered, hip bones rounded (score 3–3.5)","پسلیاں ہلکی ڈھکی، کولہے کی ہڈیاں گول (3–3.5)",8,{}],
+  ["slight","A bit thin or a bit fat (2.5 or 4)","تھوڑی کمزور یا تھوڑی موٹی (2.5 یا 4)",5,{}],
+  ["poor","Very thin with ribs and spine showing, or very fat","بہت کمزور، پسلیاں اور ریڑھ نظر آتی، یا بہت موٹی",2,{}],
+  ["ext","Skeleton showing, or extremely fat","ڈھانچہ نظر آتا ہے، یا حد سے زیادہ موٹی",0,{}],
+  ["unk","Not judged","اندازہ نہیں لگایا",1,{}]],
+  warn:{poor:["Poor condition delays heat and lowers milk. Ask why: underfeeding, worms or illness.","کمزور حالت ہیٹ میں دیر اور کم دودھ کا سبب ہے۔ وجہ پوچھیں: کم خوراک، کیڑے یا بیماری۔"],
+        ext:["Extreme condition usually means illness or a metabolic problem. Get a vet's view.","انتہائی حالت عموماً بیماری یا میٹابولک مسئلہ ہوتی ہے۔ ڈاکٹر سے رائے لیں۔"]}},
+ {id:"look",st:3,l:["General look","عمومی حالت"],o:[
+  ["normal","Alert, eating, chewing cud, moist nose, clear eyes, calm breathing","چست، کھاتی اور جگالی کرتی، ناک گیلی، آنکھیں صاف، سانس آرام سے",10,{}],
+  ["minor","Slightly dull, small discharge from nose or eyes","تھوڑی سست، ناک یا آنکھ سے ہلکا پانی",5,{}],
+  ["conc","Off feed, fast breathing, diarrhoea or discharge","کھانا چھوڑا، تیز سانس، دست یا رطوبت",1,{}],
+  ["ill","Clearly sick","واضح بیمار",0,{}],
+  ["unk","Not checked","نہیں دیکھا",1,{}]],
+  warn:{conc:["Signs of illness: have a vet examine her before any deal.","بیماری کی نشانیاں: سودے سے پہلے ڈاکٹر سے معائنہ کروائیں۔"]},
+  crit:{ill:["She looks sick: put the purchase off.","جانور بیمار لگتا ہے: خریداری مؤخر کریں۔"]}},
+ {id:"temp",st:3,l:["Temperature","بخار"],o:[
+  ["normal","Normal","نارمل",4,{}],
+  ["high","Higher than normal","نارمل سے زیادہ",0,{}],
+  ["unk","Not taken","نہیں لیا",1,{}]],
+  crit:{high:["Fever: wait until a vet finds the cause.","بخار: ڈاکٹر کے وجہ تلاش کرنے تک انتظار کریں۔"]}},
+ {id:"skin",st:3,l:["Skin, ticks and lumps","جلد، چیچڑ اور گلٹیاں"],o:[
+  ["clean","Clean skin, few ticks","صاف جلد، کم چیچڑ",6,{}],
+  ["ticks","Many ticks, wounds or skin disease","بہت چیچڑ، زخم یا جلدی بیماری",3,{}],
+  ["lumps","Raised lumps all over the body","پورے جسم پر ابھری گلٹیاں",0,{}],
+  ["unk","Not checked","نہیں دیکھا",1,{}]],
+  warn:{ticks:["Heavy ticks spread tick fever. Treat her and keep her apart on arrival.","زیادہ چیچڑ چیچڑ بخار پھیلاتے ہیں۔ آتے ہی علاج کریں اور الگ رکھیں۔"]},
+  crit:{lumps:["Lumps all over the body may be lumpy skin disease. Do not bring her near your herd.","پورے جسم پر گلٹیاں لمپی سکن ہو سکتی ہیں۔ اسے اپنے جانوروں کے قریب نہ لائیں۔"]}},
+ {id:"teeth",st:3,l:["Age by teeth vs the seller's story","دانتوں سے عمر بمقابلہ بیچنے والے کی بات"],o:[
+  ["cons","Teeth match the age and calvings claimed","دانت بتائی گئی عمر اور بیانوں سے ملتے ہیں",6,{}],
+  ["unc","Hard to tell","اندازہ مشکل",3,{}],
+  ["old","She looks older than claimed","بتائی گئی عمر سے بڑی لگتی ہے",1,{age:1}],
+  ["unk","Not checked","نہیں دیکھا",0,{}]],
+  warn:{old:["She looks older than claimed, so she is valued as one lactation older.","بتائی گئی عمر سے بڑی لگتی ہے، اس لیے ایک دور زیادہ عمر کے حساب سے قیمت لگائی گئی ہے۔"]}},
+ {id:"history",st:3,l:["Past illness (ask the seller and neighbours)","پرانی بیماری (بیچنے والے اور ہمسایوں سے پوچھیں)"],o:[
+  ["none","None known; seller and neighbours agree","کوئی نہیں؛ بیچنے والا اور ہمسائے متفق",8,{}],
+  ["minor","One minor illness, treated and recovered","ایک معمولی بیماری، علاج ہوا اور ٹھیک",5,{}],
+  ["rec","Repeated or chronic problem","بار بار یا پرانا مسئلہ",1,{}],
+  ["ser","Serious recent illness, or recovery unclear","حالیہ سنگین بیماری یا صحت یابی غیر واضح",0,{}],
+  ["unk","Unknown","معلوم نہیں",1,{}]],
+  warn:{rec:["Repeated illness tends to come back. Ask exactly what it was and price the risk in.","بار بار کی بیماری لوٹ آتی ہے۔ پوچھیں کیا تھی اور خطرہ قیمت میں شامل کریں۔"]},
+  crit:{ser:["Serious recent illness: buy only after a vet clears her.","حالیہ سنگین بیماری: ڈاکٹر کی کلیئرنس کے بعد ہی خریدیں۔"]}},
+ {id:"pregConf",st:4,l:["Pregnancy check","حمل کی تصدیق"],special:true},
+ {id:"calvDate",st:4,l:["Calving date","بیانے کی تاریخ"],o:[
+  ["known","Known, and it fits her milk stage","معلوم، اور دودھ کے مرحلے سے ملتی ہے",4,{}],
+  ["rough","Roughly known","اندازاً معلوم",2,{}],
+  ["unk","Unknown","معلوم نہیں",0,{}]]},
+ {id:"repro",st:4,l:["Calving and breeding history","بیانے اور ملاپ کی تاریخ"],o:[
+  ["good","Easy calvings, placenta out within 12 hours, no abortion","آسان بیانے، جیر 12 گھنٹے میں گری، کبھی بچہ ضائع نہیں ہوا",10,{}],
+  ["some","Some details missing","کچھ تفصیل معلوم نہیں",6,{}],
+  ["prob","Hard calving, retained placenta or one abortion","مشکل بیانہ، جیر رکی یا ایک بار بچہ ضائع",3,{cr:.8}],
+  ["rep","Repeat breeder: 3 or more services without settling","بار بار ملاپ: 3 یا زیادہ بار ملاپ پر بھی نہیں ٹھہری",1,{cr:.5}],
+  ["maj","Prolapse, repeated abortion or womb infection","پھول (پیچھا) نکلنا، بار بار بچہ ضائع یا بچہ دانی کی سوزش",0,{cr:.5}],
+  ["unk","Unknown","معلوم نہیں",1,{}]],
+  warn:{prob:["Past calving trouble lowers her chance of settling quickly; the money figures allow for it.","پچھلے بیانے کا مسئلہ جلد ٹھہرنے کا امکان کم کرتا ہے؛ حساب میں شامل ہے۔"],
+        rep:["Repeat breeder: expect a long gap to the next calving. The money figures halve her chance of settling.","بار بار ملاپ والی: اگلے بیانے میں لمبا وقفہ متوقع۔ حساب میں ٹھہرنے کا امکان آدھا لیا گیا ہے۔"]},
+  crit:{maj:["Serious reproductive history: get a vet's opinion before buying.","سنگین افزائشی تاریخ: خریدنے سے پہلے ڈاکٹر کی رائے لیں۔"]}},
+ {id:"hbreed",st:4,l:["Service record","ملاپ کا ریکارڈ"],o:[
+  ["good","Service date and bull or semen known; settled in 1–2 services","ملاپ کی تاریخ اور سانڈ یا سیمن معلوم؛ 1–2 بار میں ٹھہری",10,{}],
+  ["some","Some details missing","کچھ تفصیل معلوم نہیں",6,{}],
+  ["rep","Needed 3 or more services","3 یا زیادہ بار ملاپ لگا",2,{cr:.5}],
+  ["unk","Unknown","معلوم نہیں",1,{}]]},
+ {id:"heat",st:4,l:["Heats since calving","بیانے کے بعد ہیٹ"],o:[
+  ["reg","Heats seen regularly","ہیٹ باقاعدہ دیکھی گئی",5,{}],
+  ["none","No heat seen yet","ابھی تک ہیٹ نہیں دیکھی",1,{delay:30}],
+  ["unk","Unknown","معلوم نہیں",2,{delay:10}]],
+  warn:{none:["No heat two months after calving: ask a vet to check her ovaries, and expect a later calving.","بیانے کے دو ماہ بعد بھی ہیٹ نہیں: ڈاکٹر سے بیضہ دانی چیک کروائیں، اگلا بیانہ دیر سے متوقع۔"]}},
+ {id:"vacc",st:5,l:["Vaccination record","ویکسین کا ریکارڈ"],o:[
+  ["ver","Card with dates, all current","تاریخوں والا کارڈ، سب تازہ",8,{}],
+  ["part","Some vaccines due or missing","کچھ ویکسین باقی یا غائب",5,{}],
+  ["claim","Seller says vaccinated, no card","بیچنے والا کہتا ہے لگی ہے، کارڈ نہیں",2,{}],
+  ["none","Not vaccinated","ویکسین نہیں لگی",0,{}],
+  ["unk","Unknown","معلوم نہیں",0,{}]]},
+ {id:"tests",st:5,l:["Brucellosis and TB tests","بروسیلوسس اور ٹی بی ٹیسٹ"],o:[
+  ["done","Done, both negative","ہو گئے، دونوں منفی",8,{}],
+  ["pend","Arranged; deal depends on the results","کروائے ہیں؛ سودا نتیجے سے مشروط",5,{}],
+  ["decl","Seller refuses tests","بیچنے والا ٹیسٹ سے انکاری",0,{}],
+  ["pos","Positive or unclear result","مثبت یا غیر واضح نتیجہ",0,{}],
+  ["unk","Not arranged","انتظام نہیں کیا",1,{}]],
+  crit:{decl:["The seller refuses tests: a major risk.","بیچنے والا ٹیسٹ سے انکاری ہے: بڑا خطرہ۔"],
+        pos:["Positive or unclear test: reject, or wait for the vet's confirmation.","مثبت یا غیر واضح ٹیسٹ: مسترد کریں یا ڈاکٹر کی تصدیق کا انتظار کریں۔"]}},
+ {id:"records",st:5,l:["ID and proof of ownership","شناخت اور ملکیت کا ثبوت"],o:[
+  ["comp","Ear tag, receipt and seller's CNIC copy checked","کان کا ٹیگ، رسید اور بیچنے والے کے شناختی کارڈ کی کاپی دیکھی",8,{}],
+  ["part","Some papers","کچھ کاغذات",5,{}],
+  ["weak","Verbal only","صرف زبانی",2,{}],
+  ["none","No ID or proof of ownership","کوئی شناخت یا ملکیت کا ثبوت نہیں",0,{}],
+  ["unk","Not checked yet","ابھی نہیں دیکھا",0,{}]],
+  crit:{none:["No ID or proof of ownership: the animal could be stolen. Do not buy.","کوئی شناخت یا ملکیت کا ثبوت نہیں: جانور چوری کا ہو سکتا ہے۔ نہ خریدیں۔"]}}
+];
+// Checks that must be done before a clean verdict
+const KEY_CHECKS=["udder","surf","look","tests"];
+
+const STEPS=[
+ {n:1,t:["The animal","جانور"],
+  g:[["Ask when she calved, which calving this is, and whether she is pregnant now.","پوچھیں کب بیائی، یہ کون سا بیانہ ہے، اور کیا اب گابھن ہے۔"],
+     ["Write down the asking price and whether her calf comes with her.","مانگی گئی قیمت لکھیں اور کیا بچہ ساتھ ہے۔"],
+     ["Give her a name or tag number so you can compare animals later.","اسے نام یا ٹیگ نمبر دیں تاکہ بعد میں موازنہ کر سکیں۔"]]},
+ {n:2,t:["Milk check","دودھ کی جانچ"],
+  g:[["Ask the seller to milk her out completely in the evening while you watch. Sellers sometimes skip a milking so the udder looks bigger.","شام کو اپنے سامنے پورا دودھ نکلوائیں۔ بعض بیچنے والے ایک وقت کا دودھ نہیں نکالتے تاکہ حوانہ بڑا لگے۔"],
+     ["Come back next morning, watch the whole milking and measure it in a marked jug. Morning plus evening is her daily milk. Two days is better.","اگلی صبح آ کر پورا دودھ نکلتا دیکھیں اور نشان والے برتن میں ناپیں۔ صبح اور شام مل کر روزانہ کا دودھ ہے۔ دو دن بہتر ہیں۔"],
+     ["After milking, feel the udder: it should be soft and empty, and all four teats should give milk.","دودھ کے بعد حوانہ ٹٹولیں: نرم اور خالی ہونا چاہیے، اور چاروں تھن دودھ دیں۔"],
+     ["Surf test: dissolve 1 tablespoon of Surf Excel in half a glass of water. In a white cup, mix a little milk from one teat with the same amount of solution and swirl for 30 seconds. Repeat for each teat. Gel or thick strings mean hidden mastitis.","سرف ٹیسٹ: آدھے گلاس پانی میں ایک چمچ سرف ایکسل گھولیں۔ سفید کپ میں ایک تھن کا تھوڑا دودھ اور اتنا ہی محلول ملا کر 30 سیکنڈ ہلائیں۔ ہر تھن کے لیے دہرائیں۔ جیل یا گاڑھی تاریں چھپا ساڑو ہیں۔"],
+     ["Watch whether she lets milk down without an injection.","دیکھیں کہ ٹیکے کے بغیر دودھ اتارتی ہے یا نہیں۔"]]},
+ {n:3,t:["Health check","صحت کی جانچ"],
+  g:[["Watch her walk 20 steps on flat, hard ground: head steady, back level, all four feet landing evenly.","اسے ہموار سخت زمین پر 20 قدم چلتے دیکھیں: سر ٹھہرا، کمر سیدھی، چاروں پاؤں برابر۔"],
+     ["Look from behind and the side: ribs just covered and hip bones rounded is right.","پیچھے اور پہلو سے دیکھیں: پسلیاں ہلکی ڈھکی اور کولہے گول ہوں تو ٹھیک ہے۔"],
+     ["Eyes bright, nose moist, chewing cud, breathing calm. Look at fresh dung: firm, not watery or bloody.","آنکھیں چمکدار، ناک گیلی، جگالی، سانس آرام سے۔ تازہ گوبر دیکھیں: گاڑھا، پتلا یا خونی نہ ہو۔"],
+     ["Run your hand along her body for ticks, wounds and raised lumps.","جسم پر ہاتھ پھیر کر چیچڑ، زخم اور ابھری گلٹیاں دیکھیں۔"],
+     ["Temperature: a digital thermometer in the rectum for 1 minute. Normal is ","بخار: ڈیجیٹل تھرمامیٹر ایک منٹ پیچھے لگائیں۔ نارمل ہے "]]},
+ {n:4,t:["Breeding","افزائش"],
+  g:[["Ask for the calving date and service dates; check them with neighbours or the AI technician.","بیانے اور ملاپ کی تاریخیں پوچھیں؛ ہمسایوں یا اے آئی والے سے تصدیق کریں۔"],
+     ["If she is said to be pregnant, have a vet confirm it by hand check or ultrasound and say how many months. Never pay for a pregnancy on the seller's word.","اگر گابھن بتائی جائے تو ڈاکٹر سے ہاتھ یا الٹراساؤنڈ سے تصدیق اور مہینے معلوم کروائیں۔ بیچنے والے کی بات پر حمل کی قیمت کبھی نہ دیں۔"],
+     ["Ask about the last calving: easy or pulled, placenta out within 12 hours, any abortion or discharge.","پچھلے بیانے کا پوچھیں: آسان یا کھینچنا پڑا، جیر 12 گھنٹے میں گری، کبھی بچہ ضائع یا رطوبت۔"]]},
+ {n:5,t:["Papers and vet tests","کاغذات اور ڈاکٹری ٹیسٹ"],
+  g:[["Vaccination card with dates: ","تاریخوں والا ویکسین کارڈ: "],
+     ["Ask a vet to take blood for brucellosis (RBPT) and do a TB skin test, or make the deal depend on the results.","ڈاکٹر سے بروسیلوسس (RBPT) کے لیے خون اور ٹی بی کا جلدی ٹیسٹ کروائیں، یا سودا نتیجے سے مشروط کریں۔"],
+     ["Check the ear tag, get a written receipt with the tag number and a copy of the seller's CNIC.","کان کا ٹیگ دیکھیں، ٹیگ نمبر والی تحریری رسید اور بیچنے والے کے شناختی کارڈ کی کاپی لیں۔"],
+     ["Plan 2–3 weeks of quarantine away from your other animals.","دوسرے جانوروں سے الگ 2–3 ہفتے قرنطینہ کا انتظام کریں۔"]]},
+ {n:6,t:["Money","حساب"],
+  g:[["The tool turns today's milk into a full milk curve for this species, adds when she should calve again, and runs the cash month by month.","ٹول آج کے دودھ سے اس نسل کا پورا دودھ کا خط بناتا ہے، اگلے بیانے کا وقت لگاتا ہے، اور ماہ بہ ماہ نقد حساب چلاتا ہے۔"],
+     ["Milk is cut if the milk check was weak or a quarter is lost. A pregnancy counts only if a vet confirmed it.","اگر دودھ کی جانچ کمزور ہو یا تھن ضائع ہو تو دودھ کم لیا جاتا ہے۔ حمل صرف ڈاکٹر کی تصدیق پر شمار ہوتا ہے۔"]]},
+ {n:7,t:["Recommended price","تجویز کردہ قیمت"],
+  g:[["Walk-away price: the lower of what she is worth to you (after a cut for unchecked or doubtful points) and what similar animals sell for.","آخری حد: اس کی آپ کے لیے قیمت (نہ جانچے یا مشکوک نکات کی کٹوتی کے بعد) اور ایسے جانوروں کی مارکیٹ قیمت میں سے کم۔"],
+     ["Open below it, aim to settle in between, and walk away above it.","اس سے کم سے بات شروع کریں، درمیان میں طے کرنے کی کوشش کریں، اور اس سے اوپر چھوڑ دیں۔"]]}
+];
+
+// ===== Engine: state, inspection scoring, simulation (no DOM) =====
+let LANG="en";
+const T=(e,u)=>(LANG==="ur"&&u!==undefined)?u:e;
+const tt=a=>Array.isArray(a)?T(a[0],a[1]):a;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const bioDefaults=()=>{const o={};for(const b of BIO){const v=b[SP];o[b.k]=Array.isArray(v)?v.slice():v;}return o};
+const NOW=new Date();
+function newAnimal(p){
+ const a={id:"a"+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:"",status:"milk",parity:2,dim:30,yieldL:PROF.defYield,
+  price:PROF.defPrice,disc:75000,calf:"none",calfAge:1,preg:"open",pregMo:0,month:NOW.getMonth(),checks:{},
+  vet:"",notes:"",cond:"",transport:10000,broker:0,tests:10000,quar:15000,reserve:20000,mkt:0};
+ return Object.assign(a,p||{});
+}
+function defaultState(){
+ return {v:1,tab:"check",step:1,bio:bioDefaults(),
+  g:{reqRet:20,exitPct:5,horizon:24,exit:"keep",cmpH:36,cmpExit:"keep",budget:9000000},
+  a:newAnimal(),list:PROF.samples.map(s=>newAnimal(Object.assign({sample:true},s)))};
+}
+let S=defaultState();
+
+// ---------- Inspection ----------
+function chk(id){return CHECKS.find(c=>c.id===id)}
+function optScore(o){return typeof o[3]==="object"?o[3][SP]:o[3]}
+function pregClaimed(a){return a.status!=="milk"||a.preg!=="open"}
+function applies(c,a){
+ if(c.id==="calvDate")return a.status!=="heifer";
+ if(c.id==="repro")return a.status!=="heifer";
+ if(c.id==="hbreed")return a.status==="heifer";
+ if(c.id==="heat")return a.status==="milk"&&a.preg==="open"&&num(a.dim)>60;
+ if(c.id==="letdown"||c.id==="udder"||c.id==="surf"||c.id==="milkEv")return a.status==="milk";
+ if(c.id==="pregConf")return pregClaimed(a);
+ return true;
+}
+function inspect(a){
+ let raw=0,max=0;const rows=[],flags=[],warns=[],unknownKey=[];
+ const eff={y:1,cr:1,delay:0,age:0};
+ for(const c of CHECKS){
+  if(!applies(c,a))continue;
+  if(c.special){ // pregnancy confirmation
+   const v=a.preg;const sc=v==="vet"?8:v==="seller"?1:0;raw+=sc;max+=8;
+   rows.push({id:c.id,l:c.l,score:sc,max:8,unk:v==="seller",st:c.st});
+   if(v==="seller"){warns.push(["Pregnancy is on the seller's word only, so the money figures treat her as not pregnant until a vet confirms it.","حمل صرف بیچنے والے کی بات پر ہے، اس لیے ڈاکٹر کی تصدیق تک حساب میں اسے غیر گابھن مانا گیا ہے۔"]);unknownKey.push(c.id);}
+   if(v==="open")warns.push(["She is not pregnant: she gives no milk until she conceives and calves, so you feed her for many months first.","یہ گابھن نہیں: گابھن ہو کر بیانے تک دودھ نہیں دے گی، اس لیے کئی ماہ پہلے خرچ کرنا ہوگا۔"]);
+   continue;
+  }
+  const v=a.checks[c.id]||"unk";const o=c.o.find(x=>x[0]===v)||c.o[c.o.length-1];
+  const mx=Math.max(...c.o.map(optScore)),sc=optScore(o);raw+=sc;max+=mx;
+  rows.push({id:c.id,l:c.l,score:sc,max:mx,unk:v==="unk",st:c.st});
+  const e=o[4]||{};if(e.y)eff.y*=e.y;if(e.cr)eff.cr*=e.cr;if(e.delay)eff.delay+=e.delay;if(e.age)eff.age+=e.age;
+  if(c.crit&&c.crit[v])flags.push(c.crit[v]);
+  if(c.warn&&c.warn[v])warns.push(c.warn[v]);
+  if(v==="unk"&&(KEY_CHECKS.includes(c.id)||(c.id==="repro")))unknownKey.push(c.id);
+ }
+ if(a.checks.vacc&&a.checks.vacc!=="ver"||!a.checks.vacc)warns.push(["Vaccination is not fully documented: vaccinate on arrival and keep her apart for 2–3 weeks.","ویکسین کا مکمل ریکارڈ نہیں: آتے ہی ویکسین لگائیں اور 2–3 ہفتے الگ رکھیں۔"]);
+ const pct=max?Math.round(raw/max*100):0;
+ const decision=flags.length?["HOLD: VET CLEARANCE NEEDED","رکیں: ڈاکٹر کی کلیئرنس ضروری"]:pct>=85?["STRONG CANDIDATE","مضبوط امیدوار"]:pct>=70?["CONDITIONAL: VERIFY AND NEGOTIATE","مشروط: تصدیق کریں اور بھاؤ کریں"]:pct>=55?["HIGH RISK: PRICE AND CONDITIONS NEEDED","زیادہ خطرہ: قیمت اور شرائط ضروری"]:["REJECT OR PUT OFF","مسترد کریں یا مؤخر کریں"];
+ const color=flags.length?"bad":pct>=85?"good":pct>=70?"warn":"bad";
+ const factor=pct<=40?.5:pct>=95?.97:.5+.47*(pct-40)/55;
+ return {pct,raw,max,rows,flags,warns,unknownKey,decision,color,factor,yF:eff.y,crM:eff.cr,delay:eff.delay,ageAdd:eff.age,pregOK:a.preg==="vet"};
+}
+
+// ---------- Biology helpers ----------
+function woodP(tp,T,end){tp=Math.max(5,tp);T=Math.max(tp*1.5,T);const r=T/tp,ratio=clamp(end/100,.05,.95);const b=Math.log(ratio)/(Math.log(r)-r+1);return{tp,b,c:b/tp}}
+function W(t,p){return t<=0?0:Math.pow(t/p.tp,p.b)*Math.exp(-p.c*(t-p.tp))}
+function curveFor(k){const B=S.bio;return woodP(num(B.peakDay),num(B.lact),k<=1?num(B.end1):num(B.endN))}
+function pmult(k){const pm=S.bio.pm.map(num);k=Math.max(1,k);return k<=pm.length?pm[k-1]/100:pm[pm.length-1]/100*Math.pow(.95,k-pm.length)}
+const HEATW=[0,0,0,0,.5,1,1,1,.5,0,0,0];
+function heatF(m){return 1-num(S.bio.heat)/100*HEATW[m]}
+function heatAt(m0,d){const t=(m0*DPM+d)/DPM-.5,k=Math.floor(t),f=t-k;const w=HEATW[((k%12)+12)%12]*(1-f)+HEATW[(((k+1)%12)+12)%12]*f;return 1-num(S.bio.heat)/100*w}
+function calM(m0,d){return ((Math.floor((m0*DPM+d)/DPM))%12+12)%12}
+function benchP(y){const B=S.bio;const q=[[num(B.b1L),num(B.b1P)],[num(B.b2L),num(B.b2P)],[num(B.b3L),num(B.b3P)]].sort((x,z)=>x[0]-z[0]);
+ const lin=(i,j)=>q[i][1]+(q[j][1]-q[i][1])*(y-q[i][0])/Math.max(.01,q[j][0]-q[i][0]);
+ const v=y<=q[1][0]?lin(0,1):lin(1,2);return clamp(v,num(B.cullVal),q[2][1]*1.3)}
+function stageF(dim,dry){if(dry)return .8;if(dim<=30)return 1;if(dim<=150)return 1-.18*(dim-30)/120;return Math.max(.6,.82-.14*(dim-150)/90)}
+function ageF(L){const p=PROF.prime;return L<=p?1:Math.pow(.92,L-p)}
+function calfValAt(ageD){const B=S.bio;const full=Math.max(1,(num(B.afc)-5)*DPM);return num(B.calfNew)+(num(B.phVal)-num(B.calfNew))*clamp(ageD/full,0,1)}
+// Expected days from calving to conception (failures counted at the give-up day)
+function openDays(m0,calvAbs,from,crM,delay,noWait){
+ const B=S.bio,cyc=Math.max(15,num(B.cycle));
+ if(num(B.fixedCI)>0)return{d:Math.max(num(B.fixedCI)-num(B.gest),from+cyc/2),fail:0};
+ let t=(noWait?from:Math.max(num(B.vwp),from))+cyc/2+(delay||0),s=1,E=0;const cap=Math.max(num(B.openCap),t);
+ for(;t<=cap;t+=cyc){const p=clamp(num(B.hdr)/100*num(B.cr)/100*crM*num(S.bio.season[calM(m0,calvAbs+t)])/100,0,.95);E+=s*p*t;s*=1-p;}
+ return{d:E+s*cap,fail:s};
+}
+
+// ---------- Simulation ----------
+// o: {months, exit:'keep'|'dryoff', dP: milk price change, ys: milk scale}
+function simulate(a,o,ins){
+ const B=S.bio,m0=num(a.month)%12;ins=ins||inspect(a);
+ const months=Math.max(1,Math.round(o.months)),D=Math.round(months*DPM);
+ const ys=(o.ys||1)*ins.yF,price=num(B.milkP)+(o.dP||0),ex=num(S.g.exitPct)/100;
+ const gest=num(B.gest),dryT=num(B.dryT),lactMax=num(B.lactMax),cullL=Math.max(1,num(B.cullLact));
+ const cv=k=>curveFor(k);
+ let phase,lact,dim=0,calvAbs=0,nextC=Infinity,lactEnd=0,peak=0,basePeak,baseL,failP=null,ci=null,ciNext=null;
+ const aiDays=new Set();
+ const status=a.status;
+ if(status==="milk"){
+  lact=Math.max(1,Math.round(num(a.parity)));dim=clamp(Math.round(num(a.dim)),1,600);calvAbs=-dim;phase="milk";
+  peak=Math.max(.5,num(a.yieldL))*ys/(W(dim,cv(lact))*heatAt(m0,0));basePeak=peak;baseL=lact;
+ }else if(status==="dry"){lact=Math.max(1,Math.round(num(a.parity)));phase="dry";basePeak=Math.max(.5,num(a.yieldL))*ys;baseL=lact+1;}
+ else{lact=0;phase="heifer";basePeak=Math.max(.5,num(a.yieldL))*ys;baseL=1;}
+ const peakFor=k=>k===baseL?basePeak:Math.min(basePeak*pmult(k)/pmult(baseL),Math.max(num(B.peakCap),basePeak));
+ const last=l=>l>=cullL;
+ const pregNow=pregClaimed(a)&&ins.pregOK&&num(a.pregMo)>0;
+ if(status==="milk"){
+  if(pregNow)nextC=Math.max(1,Math.round(gest-num(a.pregMo)*DPM));
+  else if(!last(lact)){const od=openDays(m0,calvAbs,dim,ins.crM,ins.delay);failP=od.fail;const c=Math.max(1,Math.round(calvAbs+od.d));nextC=c+gest;aiDays.add(c);}
+  lactEnd=isFinite(nextC)?Math.min(lactMax,nextC-calvAbs-dryT):lactMax;
+  if(isFinite(nextC))ci=nextC-calvAbs;
+ }else{
+  if(pregNow)nextC=Math.max(1,Math.round(gest-num(a.pregMo)*DPM));
+  else{const od=openDays(m0,0,0,ins.crM,ins.delay,true);failP=od.fail;const c=Math.max(1,Math.round(od.d));nextC=c+gest;aiDays.add(c);}
+ }
+ const firstCalving=isFinite(nextC)?nextC:null;const dim0=dim;const peak0=status==="milk"?peak:basePeak,lactEnd0=lactEnd;
+ const damValue=(scale)=>{
+  scale=scale||1;
+  if(phase==="heifer")return Math.max(num(B.cullVal),benchP(peakFor(1)*scale*W(20,cv(1)))*num(B.hfac)/100);
+  if(phase==="dry"&&last(lact))return num(B.cullVal);
+  const k=phase==="milk"?lact:lact+1;
+  const v=benchP(peakFor(k)*scale*W(20,cv(k)))*stageF(dim,phase==="dry")*ageF(k+ins.ageAdd)-num(B.calfNew);
+  return Math.max(num(B.cullVal),v);
+ };
+ const calves=[];let footCash=0;
+ if(a.calf==="F")calves.push({born:-Math.round(num(a.calfAge)*DPM),share:num(B.calfSurv)/100});
+ if(a.calf==="M")footCash=num(B.maleCalf);
+ const footVal=a.calf==="F"?calfValAt(num(a.calfAge)*DPM):a.calf==="M"?num(B.maleCalf):0;
+ // market reference uses the stated yield (no evidence cut)
+ const marketRef=num(a.mkt)>0?num(a.mkt):damValue(1/ins.yF)+footVal;
+ const past=[];
+ if(status==="milk"){for(let t=1;t<dim;t++)past.push(peak*W(t,cv(lact))*heatAt(m0,calvAbs+t));}
+ // this-lactation totals
+ let lactTot=0,remL=0;
+ if(status==="milk"){for(let t=1;t<=Math.max(lactEnd,dim-1);t++){const y=peak*W(t,cv(lact))*heatAt(m0,calvAbs+t);lactTot+=y;if(t>=dim&&t<=lactEnd)remL+=y;}}
+ const remDays=status==="milk"?Math.max(0,lactEnd-dim+1):0;
+ const mo=[],daily=[],bands=[],marks=[];let exited=false,exitM=null,exitWhy=null,dryStart=null;
+ const exitSale=(d,why)=>{const M=mo[Math.floor(d/DPM)];const dv=damValue();let cv2=0;for(const c of calves)cv2+=c.share*calfValAt(d-c.born);M.sale+=(dv+cv2)*(1-ex);exited=true;exitM=M.m;exitWhy=why;};
+ for(let d=0;d<D;d++){
+  const mi=Math.floor(d/DPM);
+  if(!mo[mi]){mo[mi]={m:mi+1,cal:calM(m0,d),L:0,milkD:0,dryD:0,rev:0,cost:0,calf:0,sale:0,ev:[],dv0:exited?0:damValue()};if(!exited)mo[mi].cost+=mo[mi].dv0*num(B.mort)/100/12;}
+  const M=mo[mi];
+  if(d===0&&footCash){M.calf+=footCash;}
+  if(exited){daily.push(null);continue;}
+  if(phase!=="milk"&&d>=nextC){
+   if(dryStart!==null){bands.push([dryStart,d]);dryStart=null;}
+   lact++;phase="milk";dim=1;calvAbs=d;peak=peakFor(lact);M.ev.push("calve");marks.push(d);
+   const fs=num(B.female)/100,cs=num(B.calfSurv)/100;M.calf+=(1-fs)*cs*num(B.maleCalf);calves.push({born:d,share:fs*cs});
+   if(!last(lact)){const od=openDays(m0,d,0,ins.crM,0);const c=Math.round(d+od.d);nextC=c+gest;aiDays.add(c);if(ciNext===null)ciNext=nextC-d;}else nextC=Infinity;
+   lactEnd=isFinite(nextC)?Math.min(lactMax,nextC-d-dryT):lactMax;
+  }
+  if(phase==="milk"&&dim>lactEnd){
+   phase="dry";M.ev.push("dry");dryStart=d;
+   if(last(lact)){exitSale(d,"cull");daily.push(null);continue;}
+   if(o.exit==="dryoff"){exitSale(d,"dryoff");daily.push(null);continue;}
+  }
+  let y=0;
+  if(phase==="milk"){y=peak*W(dim,cv(lact))*heatAt(m0,d);M.L+=y;M.milkD++;dim++;}else{M.dryD++;if(phase==="dry"&&dryStart===null)dryStart=d;}
+  daily.push(y);
+  M.rev+=y*price;
+  let c=num(B.maint)+num(B.feedL)*y+num(B.over)/DPM;
+  for(const cf of calves)c+=cf.share*num(B.rear)/DPM;
+  if(aiDays.has(d))c+=num(B.ai);
+  M.cost+=c;
+ }
+ if(dryStart!==null)bands.push([dryStart,D]);
+ // monthly roll-up
+ const deal=Math.max(0,num(a.price)-num(a.disc));
+ const acq=num(a.transport)+num(a.broker)+num(a.tests)+num(a.quar);
+ const outlay=deal+acq;
+ let cum=0,pay=null,totL=0,totCost=0,totRev=0;
+ const damEnd=exited?0:damValue();
+ mo.forEach((M,i)=>{
+  M.net=M.rev+M.calf+M.sale-M.cost;cum+=M.net;M.cum=cum;totL+=M.L;totCost+=M.cost;totRev+=M.rev;
+  const dEnd=Math.min(D-1,Math.round(M.m*DPM)-1);
+  M.dam=exited&&M.m>=exitM?0:(i+1<mo.length?mo[i+1].dv0:damEnd);
+  let cvv=0;for(const c of calves)if(c.born<=dEnd)cvv+=c.share*calfValAt(dEnd-c.born);M.calves=exited&&M.m>=exitM?0:cvv;
+  M.wealth=M.cum+(M.dam+M.calves)*(1-ex)-outlay;
+  if(pay===null&&cum>=outlay)pay=M.m;
+ });
+ const end=mo[mo.length-1];
+ const damNet=damEnd*(1-ex),calvNet=end.calves*(1-ex);
+ let be=null;for(const M of mo){if(be===null&&M.wealth>=0)be=M.m;}
+ const wealthEnd=cum+damNet+calvNet-outlay;
+ const tEnd=exited?exitM:months;
+ const r=num(S.g.reqRet)/100;
+ const ceiling=Math.max(0,(cum+damNet+calvNet-acq)/Math.pow(1+r,tEnd/12));
+ return {a,ins,months,tEnd,exited,exitWhy,exitM,deal,acq,outlay,mo,daily,past,bands,marks,cum,damEnd,damNet,calvNet,wealthEnd,
+  pay,be,marketRef,ceiling,totL,totCost,totRev,peakNow:peak0,peakDay:num(B.peakDay),lactTot,remL,remDays,lactEnd:lactEnd0,
+  dim:dim0,status,ci,ciNext,failP,firstCalving,footVal,price,
+  nextTot:(()=>{const k=status==="milk"?Math.max(1,Math.round(num(a.parity)))+1:baseL;const L=Math.round(Math.min(lactMax,(ciNext||ci||num(B.lact)+dryT)-dryT));let s2=0;const p=peakFor(k);for(let t=1;t<=L;t++)s2+=p*W(t,cv(k));return{k,L,tot:s2,peak:p}})()};
+}
+
+// Recommended price from a simulation
+function priceAdvice(res){
+ const ins=res.ins,B=S.bio;
+ const riskCeil=res.ceiling*ins.factor;
+ const meat=Math.max(0,num(B.cullVal)*(1-num(S.g.exitPct)/100)-res.acq);
+ const walk=Math.max(meat,Math.min(riskCeil,res.marketRef));
+ const disc=Math.max(0,num(res.a.disc));
+ const open=Math.round(Math.max(walk*.7,walk-disc)/1000)*1000,target=Math.round((open+walk)/2/1000)*1000;
+ const ask=num(res.a.price),deal=res.deal;
+ const ok=res.wealthEnd>0,ratio=deal/Math.max(1,walk);
+ let cls="",tag,head;
+ if(ins.flags.length){cls="warn";tag=["HOLD: CLEAR THE RED FLAGS","رکیں: سنگین نشانیاں پہلے دور کریں"];head=[`Do not finalise until ${ins.flags.length} red flag(s) are resolved or cleared by a vet.`,`جب تک ${ins.flags.length} سنگین نشانی/نشانیاں دور یا ڈاکٹر سے کلیئر نہ ہوں، سودا پکا نہ کریں۔`];}
+ else if(ins.pct<55){cls="bad";tag=["PUT OFF: TOO MUCH UNCHECKED","مؤخر کریں: بہت کچھ نہیں جانچا"];head=[`Check score ${ins.pct}/100 is too low to trust any price. Finish the milk, udder, health and test checks first.`,`جانچ اسکور ${ins.pct}/100 اتنا کم ہے کہ کسی قیمت پر بھروسا نہیں۔ پہلے دودھ، تھن، صحت اور ٹیسٹ کی جانچ مکمل کریں۔`];}
+ else if(ratio<=1&&ok&&ins.unknownKey.length){cls="warn";tag=["CONDITIONAL: CHECK THE GAPS FIRST","مشروط: پہلے خالی نکات جانچیں"];head=["The price is within the walk-away limit, but key checks are missing. Make the purchase depend on them.","قیمت آخری حد کے اندر ہے، مگر اہم جانچ باقی ہے۔ خریداری کو اس سے مشروط کریں۔"];}
+ else if(ratio<=1&&ok){cls="";tag=["SENSIBLE BUY","مناسب خریداری"];head=["The expected price is within the walk-away limit and the market range.","متوقع قیمت آخری حد اور مارکیٹ کے دائرے کے اندر ہے۔"];}
+ else if(ratio<=1.1&&ok){cls="warn";tag=["CLOSE: NEGOTIATE HARDER","قریب: مزید بھاؤ کریں"];head=["The expected price is just above the walk-away limit. Push for a bigger discount.","متوقع قیمت آخری حد سے تھوڑی اوپر ہے۔ زیادہ رعایت کے لیے زور دیں۔"];}
+ else{cls="bad";tag=["OVERPRICED: WALK AWAY","مہنگا: چھوڑ دیں"];head=["The expected price is well above what she is worth to you.","متوقع قیمت اس کی آپ کے لیے قیمت سے کافی زیادہ ہے۔"];}
+ return {riskCeil,walk,open,target,ask,deal,cls,tag,head,ok,meat,meatFloor:walk<=meat+1};
+}
+
+// ===== UI =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="dairyBuy."+SP+".v1";
+function fmt(n){if(!isFinite(n))return "–";const s=Math.round(Math.abs(n)).toLocaleString("en-US"),sg=n<0?"−":"";return LANG==="ur"?"⁦"+sg+s+"⁩ روپے":sg+"Rs "+s}
+function fmtK(n){if(!isFinite(n))return "–";const a=Math.abs(n),sg=n<0?"−":"";if(a<100000)return fmt(n);const v=(a/100000).toFixed(2);return LANG==="ur"?"⁦"+sg+v+"⁩ لاکھ روپے":sg+"Rs "+v+" lac"}
+const nf=(n,d)=>isFinite(n)?(+n).toLocaleString("en-US",{maximumFractionDigits:d||0,minimumFractionDigits:d||0}):"–";
+const L_=n=>T(nf(n)+" L",nf(n)+" لیٹر");
+const mon=(m)=>tt(MON[((m%12)+12)%12]);
+function calLabel(a,monthIdx){ // month 1 = purchase month
+ const m0=num(a.month)%12,base=NOW.getFullYear()+(m0<NOW.getMonth()-2?1:0),abs=m0+monthIdx-1;return mon(abs)+" "+(base+Math.floor(abs/12))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(KEY);if(!t)return;const o=JSON.parse(t);if(!o||o.v!==1)return;const d=defaultState();
+ S=Object.assign(d,o);S.bio=Object.assign(bioDefaults(),o.bio||{});S.g=Object.assign(d.g,o.g||{});S.a=newAnimal(o.a||{});S.list=(o.list||[]).map(x=>newAnimal(x));}catch(e){}}
+function get(p){return p.split(".").reduce((o,k)=>o==null?undefined:o[k],S)}
+function set(p,v){const ks=p.split(".");let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]];}o[ks[ks.length-1]]=v}
+const idOf=p=>"f_"+p.replace(/\W/g,"_");
+
+// ---------- field helpers ----------
+function F(p,label,sub,attr){return `<div class="f"><label for="${idOf(p)}">${label}${sub?`<small>${sub}</small>`:""}</label><input type="number" inputmode="decimal" id="${idOf(p)}" data-p="${p}" value="${esc(get(p))}" ${attr||""}></div>`}
+function TX(p,label,ph,area){return `<div class="f wide"><label for="${idOf(p)}">${label}</label>${area?`<textarea id="${idOf(p)}" data-p="${p}" data-t="s" placeholder="${esc(ph||"")}">${esc(get(p))}</textarea>`:`<input type="text" id="${idOf(p)}" data-p="${p}" data-t="s" placeholder="${esc(ph||"")}" value="${esc(get(p))}">`}</div>`}
+function SEL(p,label,opts,sub){const v=String(get(p));return `<div class="f"><label for="${idOf(p)}">${label}${sub?`<small>${sub}</small>`:""}</label><select id="${idOf(p)}" data-p="${p}" data-t="${typeof get(p)==="number"?"n":"s"}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===v?" selected":""}>${o[1]}</option>`).join("")}</select></div>`}
+function SEG(p,label,opts){const v=String(get(p));const tp=typeof get(p)==="number"?"n":"s";return `${label?`<span class="lbl">${label}</span>`:""}<div class="seg" role="group">${opts.map(o=>`<button type="button" data-seg="${p}" data-t="${tp}" data-v="${o[0]}" class="${String(o[0])===v?"on":""}" aria-pressed="${String(o[0])===v}">${o[1]}</button>`).join("")}</div>`}
+function CHK(id){
+ const c=chk(id);if(!applies(c,S.a))return "";const v=S.a.checks[id]||"unk";
+ const opt=c.o.find(x=>x[0]===v)||c.o[c.o.length-1];const mx=Math.max(...c.o.map(optScore));
+ let label=tt(c.l);if(id==="temp")label+=` (${T("normal","نارمل")} ${PROF.temp})`;
+ return `<div class="chk"><div class="q">${label}<span>${optScore(opt)}/${mx}</span></div><div class="opts" role="radiogroup">${c.o.map(o=>`<button type="button" role="radio" aria-checked="${o[0]===v}" data-chk="${id}" data-v="${o[0]}" class="${o[0]===v?"on":""} ${o[0]==="unk"?"unk":""}">${T(o[1],o[2])}</button>`).join("")}</div></div>`;
+}
+function msgList(arr,cls){return arr.length?`<div class="box ${cls}"><ul>${arr.map(m=>`<li>${tt(m)}</li>`).join("")}</ul></div>`:""}
+
+// ---------- computing ----------
+let RES=null,PA=null;
+function compute(){const ins=inspect(S.a);RES=simulate(S.a,{months:num(S.g.horizon)||24,exit:S.g.exit},ins);PA=priceAdvice(RES);}
+
+// ---------- header and tabs ----------
+const ICON={check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 13.5l2.5 2.5 4.5-5"/></svg>',
+ cmp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/></svg>',
+ set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'};
+function renderHead(){
+ document.documentElement.lang=LANG==="ur"?"ur":"en";document.documentElement.dir=LANG==="ur"?"rtl":"ltr";
+ document.title=tt(PROF.title);$("h1").innerHTML=`<span class="tl">${esc(tt(PROF.title))}</span><span class="ts">${esc(tt(PROF.short))}</span>`;$("sub").textContent=tt(PROF.sub);
+ $("langBtn").textContent=LANG==="ur"?"English":"اردو";
+ const n=S.list.length;
+ const tabs=[["check",T("Check an animal","جانور کی جانچ"),T("Check","جانچ")],["cmp",T("Compare shortlist","شارٹ لسٹ کا موازنہ")+` (${n})`,T("Compare","موازنہ")+(n?` (${n})`:"")],["set",T("Settings and sources","سیٹنگز اور ماخذ"),T("Settings","سیٹنگز")]];
+ $("tabs").innerHTML=tabs.map(t=>`<button type="button" data-tab="${t[0]}" class="${S.tab===t[0]?"on":""}" aria-current="${S.tab===t[0]?"page":"false"}"><span class="ic">${ICON[t[0]]}</span><span class="tl">${t[1]}</span><span class="ts">${t[2]}</span></button>`).join("");
+}
+function render(){
+ compute();renderHead();
+ if(S.tab==="check")renderCheck();else if(S.tab==="cmp")renderCmp();else renderSet();
+ renderMob();save();
+}
+function refresh(){ // after typing: update outputs only
+ compute();
+ if(S.tab==="check"){const o=$("stepOut");if(o)o.innerHTML=stepOut(S.step);const sd=$("side");if(sd)sd.innerHTML=sideHTML();const sp=$("stepper");if(sp)sp.innerHTML=stepperHTML();drawCharts();}
+ else if(S.tab==="cmp"){const o=$("cmpOut");if(o){o.innerHTML=cmpOut();drawCharts();}}
+ else{const o=$("setPrev");if(o)o.innerHTML=setPreview();}
+ renderHead();renderMob();save();
+}
+
+// ---------- check tab ----------
+function stepState(n){
+ const ins=RES.ins;const rows=ins.rows.filter(r=>r.st===n);
+ const flag=CHECKS.some(c=>c.st===n&&c.crit&&applies(c,S.a)&&c.crit[S.a.checks[c.id]]);
+ const done=rows.length?rows.every(r=>!r.unk):n<S.step;
+ return flag?"flag":done&&n!==S.step?"done":"";
+}
+function stepperHTML(){return STEPS.map(s=>`<li><button type="button" data-step="${s.n}" class="${s.n===S.step?"on":""} ${stepState(s.n)}"><span class="n">${stepState(s.n)==="flag"?"!":s.n}</span><span class="sl">${tt(s.t)}</span></button></li>`).join("")}
+function renderCheck(){
+ const s=STEPS[S.step-1];
+ $("app").innerHTML=`<div class="wrap"><div><ol class="stepper" id="stepper">${stepperHTML()}</ol>
+ <section class="panel" id="stepBox"><h2>${T("Step","مرحلہ")} ${s.n} ${T("of","از")} 7 · ${tt(s.t)}</h2>
+ <div class="guide"><b>${T("What to do","کیا کریں")}</b><ol>${s.g.map((x,i)=>`<li>${tt(x)}${s.n===3&&i===4?PROF.temp+".":""}${s.n===5&&i===0?tt(PROF.vacc)+".":""}</li>`).join("")}${s.n===3?`<li>${tt(PROF.teeth)}</li>`:""}${s.n===4?`<li>${tt(PROF.breedNote)}</li>`:""}${s.n===2&&PROF.letNote[0]?`<li>${tt(PROF.letNote)}</li>`:""}</ol></div>
+ ${stepBody(s.n)}<div id="stepOut">${stepOut(s.n)}</div>
+ <div class="stepnav">${s.n>1?`<button type="button" class="btn ghost" data-step="${s.n-1}">${T("← Back","→ پیچھے")}</button>`:"<span></span>"}${s.n<7?`<button type="button" class="btn" data-step="${s.n+1}">${T("Next: "+STEPS[s.n].t[0]+" →","اگلا: "+STEPS[s.n].t[1]+" ←")}</button>`:`<button type="button" class="btn ghost" data-act="new">${T("Start a new animal","نیا جانور شروع کریں")}</button>`}</div>
+ </section></div><aside class="side" id="side">${sideHTML()}</aside></div>`;
+ drawCharts();
+}
+function stepBody(n){
+ const a=S.a;
+ if(n===1){
+  const st=[["milk",T("In milk","دودھ میں")],["dry",T("Dry and pregnant","خشک اور گابھن")],["heifer",tt(PROF.heifer)]];
+  let h=TX("a.name",T("Name or tag number","نام یا ٹیگ نمبر"),T("e.g. Black cow, tag 114","مثلاً کالی، ٹیگ 114"));
+  h+=SEG("a.status",T("What is she now?","ابھی کس حالت میں ہے؟"),st);
+  if(a.status!=="heifer")h+=SEG("a.parity",T("Calvings so far (this one included)","اب تک کتنے بیانے (موجودہ سمیت)"),[1,2,3,4,5,6,7,8].map(x=>[x,String(x)]));
+  if(a.status==="milk"){
+   h+=F("a.dim",T("Days since she calved","بیانے کو کتنے دن ہوئے"),T("Ask the calving date; day 1–30 is fresh","بیانے کی تاریخ پوچھیں؛ 1–30 دن تازہ"),'min="1" max="500" step="1"');
+   h+=F("a.yieldL",T("Milk per day now (morning + evening)","روزانہ دودھ ابھی (صبح + شام)"),T("Litres; you will verify it in step 2","لیٹر؛ مرحلہ 2 میں تصدیق کریں گے"),'min="0.5" step="0.5"');
+  }else{
+   h+=F("a.yieldL",a.status==="heifer"?T("Expected best daily milk in her first lactation","پہلے دور میں متوقع زیادہ سے زیادہ روزانہ دودھ"):T("Expected best daily milk next lactation","اگلے دور میں متوقع زیادہ سے زیادہ روزانہ دودھ"),a.status==="heifer"?T("Litres at peak. Ask for her mother's yield; a first calver gives about 80% of a mature animal","چوٹی پر لیٹر۔ ماں کا دودھ پوچھیں؛ پہلی بار سوئی بالغ جانور کا تقریباً 80% دیتی ہے"):T("Litres at peak; about her best day last lactation","چوٹی پر لیٹر؛ پچھلے دور کا بہترین دن"),'min="0.5" step="0.5"');
+  }
+  h+=SEG("a.calf",T("Calf with her?","ساتھ بچہ؟"),[["none",T("No calf","بچہ نہیں")],["F",tt(PROF.calfF)],["M",tt(PROF.calfM)]]);
+  if(a.calf!=="none")h+=F("a.calfAge",T("Calf age","بچے کی عمر"),T("months","ماہ"),'min="0" max="24" step="1"');
+  h+=F("a.price",T("Asking price","مانگی گئی قیمت"),T("Rs, including the calf if it comes with her","روپے، بچہ ساتھ ہو تو اس سمیت"),'min="0" step="5000"');
+  h+=F("a.disc",T("Usual bargaining room","عام بھاؤ تاؤ کی گنجائش"),T("Rs off the asking price; up to 75,000 is typical","مانگی گئی قیمت سے کمی؛ عموماً 75,000 تک"),'min="0" step="5000"');
+  h+=SEL("a.month",T("Month of purchase","خریداری کا مہینہ"),MON.map((m,i)=>[i,tt(m)]),T("Sets the season for heat and breeding","گرمی اور افزائش کے موسم کے لیے"));
+  return h;
+ }
+ if(n===2){
+  if(a.status!=="milk")return `<div class="box">${T("She is not in milk, so there is nothing to measure. Still check the udder: four soft, even quarters with no hard lumps.","یہ دودھ میں نہیں، اس لیے ناپنے کو کچھ نہیں۔ پھر بھی حوانہ دیکھیں: چاروں تھن نرم اور برابر، کوئی سخت گلٹی نہیں۔")}</div>`;
+  return CHK("milkEv")+F("a.yieldL",T("Milk you measured per day","آپ کا ناپا ہوا روزانہ دودھ"),T("Litres, morning + evening","لیٹر، صبح + شام"),'min="0.5" step="0.5"')+CHK("udder")+CHK("surf")+CHK("letdown");
+ }
+ if(n===3)return CHK("walk")+CHK("bcs")+CHK("look")+CHK("temp")+CHK("skin")+CHK("teeth")+CHK("history")+TX("a.notes",T("Notes: illness, medicines, what you saw","نوٹس: بیماری، دوائیں، جو دیکھا"),T("Mastitis, milk fever, pneumonia, abortion, treatments…","ساڑو، ملک فیور، نمونیا، بچہ ضائع، علاج…"),true);
+ if(n===4){
+  const po=a.status==="milk"?[["open",T("Not pregnant","گابھن نہیں")],["vet",T("Pregnant, vet confirmed","گابھن، ڈاکٹر کی تصدیق")],["seller",T("Pregnant, seller's word","گابھن، بیچنے والے کی بات")]]:[["vet",T("Pregnant, vet confirmed","گابھن، ڈاکٹر کی تصدیق")],["seller",T("Pregnant, seller's word","گابھن، بیچنے والے کی بات")],["open",T("Not pregnant","گابھن نہیں")]];
+  let h=SEG("a.preg",T("Pregnancy","حمل"),po);
+  if(a.preg!=="open")h+=F("a.pregMo",T("Months pregnant","کتنے ماہ کی گابھن"),T("As the vet estimates","ڈاکٹر کے اندازے کے مطابق"),'min="1" max="10" step="1"');
+  return h+CHK("calvDate")+CHK("repro")+CHK("hbreed")+CHK("heat");
+ }
+ if(n===5)return CHK("vacc")+CHK("tests")+CHK("records")+TX("a.vet",T("Vet or inspector, and date","ڈاکٹر یا معائنہ کار، اور تاریخ"),T("Name, date, phone","نام، تاریخ، فون"))+TX("a.cond",T("Your own purchase conditions","آپ کی اپنی خریداری کی شرائط"),T("Re-test, return within 7 days, money held back…","دوبارہ ٹیسٹ، 7 دن میں واپسی، رقم روکنا…"),true);
+ if(n===6){
+  return `<div class="two"><div>${F("g.horizon",T("Months to project","کتنے ماہ کا حساب"),T("12 to 60","12 تا 60"),'min="12" max="60" step="6"')}
+  ${SEG("g.exit",T("Plan for her","اس کا منصوبہ"),[["keep",T("Keep her","رکھیں")],["dryoff",T("Sell when she dries off","خشک ہونے پر بیچیں")]])}
+  ${F("bio.milkP",T("Milk sale price","دودھ کی فروخت قیمت"),T("Rs per litre","روپے فی لیٹر"),'min="0" step="5"')}
+  ${F("bio.feedL",T("Feed per litre of milk","فی لیٹر دودھ خوراک"),T("Rs per litre","روپے فی لیٹر"),'min="0" step="5"')}
+  ${F("bio.maint",T("Basic daily ration","بنیادی روزانہ خوراک"),T("Rs per day, milking or dry","روپے روزانہ، دودھ یا خشک"),'min="0" step="25"')}
+  ${F("bio.over",T("Labour, vet, power and shed","مزدوری، ڈاکٹر، بجلی اور شیڈ"),T("Rs per month","روپے ماہانہ"),'min="0" step="500"')}</div>
+  <div>${F("a.transport",T("Transport and loading","ٹرانسپورٹ اور لوڈنگ"),"",'min="0" step="1000"')}${F("a.broker",T("Broker or market fee","دلال یا منڈی فیس"),"",'min="0" step="1000"')}${F("a.tests",T("Vet check and tests","ڈاکٹری معائنہ اور ٹیسٹ"),"",'min="0" step="1000"')}${F("a.quar",T("Quarantine and settling in","قرنطینہ اور ماحول میں ڈھلنا"),"",'min="0" step="1000"')}${F("a.reserve",T("Cash to keep aside for surprises","ہنگامی ضرورت کے لیے رقم"),T("Not counted in the cost","لاگت میں شامل نہیں"),'min="0" step="1000"')}</div></div>
+  <p class="note">${T("Milk price and costs here change the settings for every animal. All other biology is in Settings.","یہاں دودھ کی قیمت اور خرچ بدلنے سے ہر جانور کی سیٹنگ بدلتی ہے۔ باقی سب سیٹنگز میں ہے۔")}</p>`;
+ }
+ if(n===7)return F("a.mkt",T("Your own market price for a similar animal","ایسے جانور کی آپ کی اپنی مارکیٹ قیمت"),T("Rs; 0 uses your price points in Settings. Use a dealer's rate card here.","روپے؛ 0 پر سیٹنگز کے قیمت نقطے استعمال ہوں گے۔ ڈیلر کا ریٹ کارڈ یہاں لکھیں۔"),'min="0" step="5000"');
+ return "";
+}
+function insMsgs(n){const ins=RES.ins;const fl=[],wa=[];for(const c of CHECKS){if(c.st!==n||!applies(c,S.a)||c.special)continue;const v=S.a.checks[c.id]||"unk";if(c.crit&&c.crit[v])fl.push(c.crit[v]);if(c.warn&&c.warn[v])wa.push(c.warn[v]);}
+ return msgList(fl,"bad")+msgList(wa,"warn");}
+function stepOut(n){
+ const r=RES,a=S.a;
+ if(n===1){
+  let t;
+  if(a.status==="milk")t=T(`Today's ${nf(num(a.yieldL),1)} L on day ${nf(r.dim)} of lactation ${nf(num(a.parity))} points to a peak of about <b>${nf(r.peakNow/ r.ins.yF,1)} L/day</b> and about <b>${L_(r.lactTot/r.ins.yF)}</b> in this lactation (${nf(r.lactEnd)} days).`,`آج کا ${nf(num(a.yieldL),1)} لیٹر، دور نمبر ${nf(num(a.parity))} کے ${nf(r.dim)}ویں دن، یعنی تقریباً <b>${nf(r.peakNow/r.ins.yF,1)} لیٹر/دن</b> کی چوٹی اور اس دور میں تقریباً <b>${L_(r.lactTot/r.ins.yF)}</b> (${nf(r.lactEnd)} دن)۔`);
+  else t=T(`A peak of ${nf(num(a.yieldL),1)} L/day means about <b>${L_(r.nextTot.tot/r.ins.yF)}</b> in her next lactation (${nf(r.nextTot.L)} days).`,`${nf(num(a.yieldL),1)} لیٹر/دن کی چوٹی کا مطلب اگلے دور میں تقریباً <b>${L_(r.nextTot.tot/r.ins.yF)}</b> (${nf(r.nextTot.L)} دن)۔`);
+  return `<div class="box ok">${t}<br>${T("Similar animals sell for about","ایسے جانور تقریباً اتنے میں بکتے ہیں")} <b>${fmt(r.marketRef)}</b>${num(a.mkt)>0?"":T(" (from your price points)"," (آپ کے قیمت نقطوں سے)")}.</div>`;
+ }
+ if(n===2){if(a.status!=="milk")return "";return `<div class="box ok">${T("Milk used in the money figures","حساب میں استعمال ہونے والا دودھ")}: <b>${nf(num(a.yieldL)*r.ins.yF,1)} ${T("L/day","لیٹر/دن")}</b> (${T("stated","بتایا")} ${nf(num(a.yieldL),1)} × ${nf(r.ins.yF,2)}).</div>`+insMsgs(2);}
+ if(n===3)return insMsgs(3);
+ if(n===4){
+  let t="";
+  const fc=r.firstCalving;
+  if(fc!=null){const m=Math.floor(fc/DPM)+1;t+=T(`Expected ${a.status==="milk"&&a.preg!=="vet"?"next ":""}calving: <b>month ${m}</b> after purchase (${calLabel(a,m)}).`,`متوقع ${a.status==="milk"&&a.preg!=="vet"?"اگلا ":""}بیانہ: خریداری کے <b>${m}ویں ماہ</b> (${calLabel(a,m)})۔`);}
+  const ci=r.ci||r.ciNext;if(ci)t+=" "+T(`Calving interval about <b>${nf(ci)} days</b> (${nf(ci/DPM,1)} months).`,`بیانے کا وقفہ تقریباً <b>${nf(ci)} دن</b> (${nf(ci/DPM,1)} ماہ)۔`);
+  if(r.failP!=null)t+=" "+T(`Chance she is still not pregnant by day ${nf(num(S.bio.openCap))}: <b>${nf(r.failP*100)}%</b>.`,`${nf(num(S.bio.openCap))}ویں دن تک گابھن نہ ہونے کا امکان: <b>${nf(r.failP*100)}%</b>۔`);
+  if(num(S.bio.fixedCI)>0)t+=" "+T("(Fixed calving interval from Settings.)","(سیٹنگز سے مقررہ وقفہ۔)");
+  return `<div class="box ok">${t}</div>`+insMsgs(4)+(pregClaimed(a)&&a.preg==="seller"?msgList([["Pregnancy is on the seller's word only, so the money figures treat her as not pregnant until a vet confirms it.","حمل صرف بیچنے والے کی بات پر ہے، اس لیے ڈاکٹر کی تصدیق تک حساب میں اسے غیر گابھن مانا گیا ہے۔"]],"warn"):"");
+ }
+ if(n===5){const ins=r.ins;
+  return insMsgs(5)+`<h3>${T("Check score so far","اب تک کا جانچ اسکور")}: ${ins.pct}/100</h3><div class="bar"><i style="width:${ins.pct}%"></i></div>
+  <div class="grid3">${ins.rows.map(x=>`<div class="kv"><span>${tt(x.l)}${x.unk?` <span class="mid">(${T("not checked","نہیں جانچا")})</span>`:""}</span><b>${x.score}/${x.max}</b></div>`).join("")}</div>
+  <p class="note">${T("The score is not a vet certificate. Unknown counts as a risk, not as healthy.","اسکور ڈاکٹری سرٹیفکیٹ نہیں۔ نامعلوم کو خطرہ سمجھا جاتا ہے، صحت مند نہیں۔")}</p>`;}
+ if(n===6)return moneyOut();
+ if(n===7)return priceOut();
+ return "";
+}
+function moneyOut(){
+ const r=RES,a=S.a,neg=v=>v<0?" neg":"";
+ const m12=r.mo.slice(0,12),milk12=m12.reduce((s,m)=>s+m.L,0),cash12=m12.reduce((s,m)=>s+m.net,0);
+ const yrs=r.tEnd/12,cashYr=r.cum/Math.max(.5,yrs);
+ let h=`<div class="kpis">
+ <div class="kpi"><div class="l">${T("Milk in the first 12 months","پہلے 12 ماہ کا دودھ")}</div><div class="v">${L_(milk12)}</div><div class="s">${T("Average","اوسط")} ${nf(milk12/365,1)} ${T("L/day over the year","لیٹر/دن سال بھر")}</div></div>
+ <div class="kpi"><div class="l">${T("Cash profit, first 12 months","پہلے 12 ماہ کا نقد منافع")}</div><div class="v${neg(cash12)}">${fmtK(cash12)}</div><div class="s">${T("Milk and calf sales minus feed and running costs","دودھ اور بچوں کی فروخت منفی خوراک اور خرچ")}</div></div>
+ <div class="kpi"><div class="l">${T("Market reference","مارکیٹ حوالہ")}</div><div class="v">${fmtK(r.marketRef)}</div><div class="s">${T("Asking","مانگی")} ${fmtK(num(a.price))}</div></div>
+ <div class="kpi"><div class="l">${T("Gain over","فائدہ")} ${nf(r.tEnd)} ${T("months, after resale","ماہ، دوبارہ فروخت سمیت")}</div><div class="v${neg(r.wealthEnd)}">${fmtK(r.wealthEnd)}</div><div class="s">${nf(r.wealthEnd/r.outlay*100)}% ${T("on","بر")} ${fmtK(r.outlay)} ${T("spent","خرچ")}</div></div></div>`;
+ h+=`<h3>${T("Milk curve: before and after purchase","دودھ کا خط: خریداری سے پہلے اور بعد")}</h3><div class="fig"><canvas id="lc" aria-label="${T("Daily milk chart","روزانہ دودھ کا چارٹ")}"></canvas></div>
+ <div class="legend"><span><i style="background:var(--mute);opacity:.5"></i>${T("Already milked","پہلے نکل چکا")}</span><span><i style="background:var(--acc)"></i>${T("Your milk","آپ کا دودھ")}</span><span><i style="background:var(--dry);border:1px solid var(--line)"></i>${T("Dry","خشک")}</span>${num(S.bio.heat)>0?`<span><i style="background:var(--hot);border:1px solid var(--warn)"></i>${T("Summer heat","گرمی")}</span>`:""}</div>`;
+ const exitTxt=r.exited?(r.exitWhy==="cull"?T(`Sold for meat when she dries off in month ${r.exitM} (last lactation).`,`آخری دور: ${r.exitM}ویں ماہ خشک ہونے پر گوشت کے لیے فروخت۔`):T(`Sold when she dries off in month ${r.exitM}.`,`${r.exitM}ویں ماہ خشک ہونے پر فروخت۔`)):"";
+ const dryM=r.status==="milk"?Math.floor(Math.max(0,r.lactEnd-r.dim)/DPM)+1:null;
+ h+=`<div class="two"><div><h3>${T("Milk and breeding","دودھ اور افزائش")}</h3>
+ ${r.status==="milk"?`<div class="kv"><span>${T("Milk used (stated","استعمال شدہ دودھ (بتایا")} ${nf(num(a.yieldL),1)} L)</span><b>${nf(num(a.yieldL)*r.ins.yF,1)} ${T("L/day","لیٹر/دن")}</b></div>
+ <div class="kv"><span>${T("Peak this lactation","اس دور کی چوٹی")}</span><b>${nf(r.peakNow,1)} ${T("L/day","لیٹر/دن")}</b></div>
+ <div class="kv"><span>${T("Milk left in this lactation","اس دور میں باقی دودھ")}</span><b>${L_(r.remL)} / ${nf(r.remDays)} ${T("days","دن")}</b></div>
+ <div class="kv"><span>${T("Dries off","خشک ہوگی")}</span><b>${T("month","ماہ")} ${dryM}</b></div>`:""}
+ <div class="kv"><span>${T("Calves","بیانہ")}</span><b>${r.firstCalving!=null?T("month","ماہ")+" "+(Math.floor(r.firstCalving/DPM)+1):"–"}</b></div>
+ <div class="kv"><span>${T("Calving interval","بیانے کا وقفہ")}</span><b>${r.ci||r.ciNext?nf(r.ci||r.ciNext)+" "+T("days","دن"):"–"}</b></div>
+ <div class="kv"><span>${T("Next lactation","اگلا دور")} (#${r.nextTot.k})</span><b>${L_(r.nextTot.tot)}</b></div>
+ <div class="kv"><span>${T("Milk over","کل دودھ")} ${nf(r.tEnd)} ${T("months","ماہ")}</span><b>${L_(r.totL)}</b></div>
+ <div class="kv"><span>${T("Cost per litre","فی لیٹر لاگت")}</span><b>${r.totL?fmt(r.totCost/r.totL):"–"}</b></div></div>
+ <div><h3>${T("Money","رقم")}</h3>
+ <div class="kv"><span>${T("Expected price (asking − bargaining room)","متوقع قیمت (مانگی − بھاؤ)")}</span><b>${fmt(r.deal)}</b></div>
+ <div class="kv"><span>${T("Transport, fees, tests, quarantine","ٹرانسپورٹ، فیس، ٹیسٹ، قرنطینہ")}</span><b>${fmt(r.acq)}</b></div>
+ <div class="kv"><span>${T("Calf with her, value now","ساتھ بچہ، موجودہ قیمت")}</span><b>${fmt(r.footVal)}</b></div>
+ <div class="kv"><span>${T("Cash profit over","نقد منافع")} ${nf(r.tEnd)} ${T("months","ماہ")}</span><b class="${r.cum<0?"no":""}">${fmt(r.cum)}</b></div>
+ <div class="kv"><span>${T("Her resale value at the end","آخر میں دوبارہ فروخت قیمت")}</span><b>${fmt(r.damNet)}</b></div>
+ <div class="kv"><span>${T("Young stock value at the end","آخر میں بچوں کی قیمت")}</span><b>${fmt(r.calvNet)}</b></div>
+ <div class="kv"><span>${T("Cash payback","نقد واپسی")}</span><b>${r.pay?r.pay+" "+T("months","ماہ"):T("not within the period","اس مدت میں نہیں")}</b></div>
+ <div class="kv"><span>${T("Keep aside for surprises","ہنگامی رقم")}</span><b>${fmt(num(a.reserve))}</b></div></div></div>
+ ${exitTxt?`<p class="note">${exitTxt}</p>`:""}
+ <h3>${T("Month by month","ماہ بہ ماہ")}</h3><div class="scroll"><table><thead><tr><th>${T("Month","ماہ")}</th><th>${T("Stage","مرحلہ")}</th><th>${T("Milk (L)","دودھ (لیٹر)")}</th><th>${T("Milk sales","دودھ کی فروخت")}</th><th>${T("Costs","خرچ")}</th><th>${T("Net cash","خالص نقد")}</th><th>${T("Cash so far","اب تک نقد")}</th><th>${T("Gain vs cost, if sold","فائدہ بمقابلہ لاگت، اگر بیچیں")}</th></tr></thead><tbody>
+ ${r.mo.map(m=>{const st=m.ev.includes("calve")?T("Calves","بیانہ"):m.ev.includes("dry")?T("Dries off","خشک"):r.exited&&m.m>r.exitM?T("Sold","فروخت"):m.milkD>m.dryD?T("Milking","دودھ"):T("Dry","خشک");
+  return `<tr class="${m.ev.includes("calve")?"calve":m.milkD<m.dryD?"dry":""}"><td><b>${m.m}</b> · ${mon(m.cal)}</td><td>${st}</td><td>${nf(m.L)}</td><td>${fmt(m.rev)}</td><td>${fmt(m.cost)}</td><td class="${m.net<0?"no":"ok"}">${fmt(m.net)}</td><td>${fmt(m.cum)}</td><td class="${m.wealth<0?"no":"ok"}">${fmt(m.wealth)}</td></tr>`}).join("")}
+ </tbody></table></div><p class="note">${T("Costs include feed, labour and vet, breeding, calf rearing and a monthly charge for the risk of death. The last column adds her resale value and the calves', after a","خرچ میں خوراک، مزدوری و ڈاکٹر، ملاپ، بچوں کی پرورش اور موت کے خطرے کا ماہانہ حصہ شامل ہے۔ آخری کالم میں اس کی اور بچوں کی دوبارہ فروخت قیمت شامل ہے، ")} ${nf(num(S.g.exitPct))}% ${T("dealer cut.","ڈیلر کٹوتی کے بعد۔")}</p>`;
+ return h;
+}
+function conditions(){
+ const a=S.a,c=a.checks,out=[];
+ if(pregClaimed(a)&&a.preg==="seller")out.push(["A vet confirms the pregnancy and its months before you pay.","ادائیگی سے پہلے ڈاکٹر حمل اور مہینوں کی تصدیق کرے۔"]);
+ if(c.tests!=="done")out.push(["Brucellosis and TB tests negative before she joins your herd, with money back if positive.","آپ کے جانوروں میں شامل ہونے سے پہلے بروسیلوسس اور ٹی بی ٹیسٹ منفی ہوں، مثبت ہونے پر رقم واپس۔"]);
+ if(a.status==="milk"&&c.milkEv!=="days2")out.push([`Milk her out for one more full day; if she gives less than ${nf(num(a.yieldL),1)} L, the price drops.`,`ایک اور پورا دن دودھ نکلوائیں؛ اگر ${nf(num(a.yieldL),1)} لیٹر سے کم دے تو قیمت کم ہوگی۔`]);
+ if(c.surf==="pos"||c.surf==="pos2"||c.udder==="hot")out.push(["Mastitis treated and the Surf test clear again before handover.","حوالگی سے پہلے ساڑو کا علاج اور سرف ٹیسٹ دوبارہ صاف۔"]);
+ if(c.vacc!=="ver")out.push(["Vaccinate on arrival.","آتے ہی ویکسین لگائیں۔"]);
+ out.push(["Keep her apart from your animals for 2–3 weeks.","2–3 ہفتے اپنے جانوروں سے الگ رکھیں۔"]);
+ if(c.records!=="comp")out.push(["Written receipt with her tag number and a copy of the seller's CNIC.","ٹیگ نمبر والی تحریری رسید اور بیچنے والے کے شناختی کارڈ کی کاپی۔"]);
+ if(a.cond)out.push([a.cond,a.cond]);
+ return out;
+}
+function priceOut(){
+ const r=RES,p=PA,ins=r.ins;
+ const vb=`<div class="panel verdict ${p.cls}" style="margin:6px 0 10px"><span class="tag">${tt(p.tag)}</span><p style="margin:8px 0 0">${tt(p.head)}</p></div>`;
+ const tiles=`<div class="prices"><div class="price"><div class="l">${T("Open your offer at","پیشکش یہاں سے شروع کریں")}</div><div class="v">${fmt(p.open)}</div></div><div class="price main"><div class="l">${T("Aim to settle at","یہاں طے کرنے کی کوشش کریں")}</div><div class="v">${fmt(p.target)}</div></div><div class="price stop"><div class="l">${T("Walk away above","اس سے اوپر چھوڑ دیں")}</div><div class="v">${fmt(p.walk)}</div></div></div>`;
+ const vsAsk=p.ask>p.walk?T(`The asking price is ${fmt(p.ask-p.walk)} above the walk-away price.`,`مانگی گئی قیمت آخری حد سے ${fmt(p.ask-p.walk)} زیادہ ہے۔`):p.ask<=p.target?T("The asking price is already at or below the target. Do not overplay the bargaining; secure the conditions instead.","مانگی گئی قیمت پہلے ہی ہدف یا اس سے کم ہے۔ زیادہ بھاؤ نہ کریں؛ شرائط پکی کریں۔"):T("The asking price is between the target and the walk-away price.","مانگی گئی قیمت ہدف اور آخری حد کے درمیان ہے۔");
+ const how=`<h3>${T("How the price is worked out","قیمت کیسے نکلی")}</h3>
+ <div class="kv"><span>${T("What she earns you, valued at","آپ کے لیے اس کی کمائی کی قیمت،")} ${nf(num(S.g.reqRet))}% ${T("a year return","سالانہ منافع پر")}</span><b>${fmt(r.ceiling)}</b></div>
+ <div class="kv"><span>${T("Cut for check score","جانچ اسکور کی کٹوتی")} ${ins.pct}/100 (−${nf((1-ins.factor)*100)}%)</span><b>${fmt(p.riskCeil)}</b></div>
+ <div class="kv"><span>${T("Market reference","مارکیٹ حوالہ")}</span><b>${fmt(r.marketRef)}</b></div>
+ <div class="kv"><span><b>${T("Walk-away price: the lower of the two","آخری حد: دونوں میں سے کم")}</b></span><b>${fmt(p.walk)}</b></div>
+ <p class="note">${vsAsk} ${p.meatFloor?T("As a dairy animal she earns less than her meat value, so the walk-away price is set at what a butcher would pay, less the dealer cut and your costs.","دودھ کے جانور کے طور پر اس کی کمائی گوشت کی قیمت سے کم ہے، اس لیے آخری حد قصائی کی قیمت (ڈیلر کٹوتی اور خرچ منہا) رکھی گئی ہے۔"):""}</p>
+ ${altPlan()}`;
+ const cond=`<h3>${T("Insist on these before you pay","ادائیگی سے پہلے یہ شرائط منوائیں")}</h3><div class="box"><ul>${conditions().map(x=>`<li>${esc(tt(x))}</li>`).join("")}</ul></div>`;
+ const fl=ins.flags.length?msgList(ins.flags,"bad"):"";
+ const inList=S.list.some(x=>x.id===S.a.id);
+ return vb+tiles+fl+how+cond+`<div class="stepnav"><button type="button" class="btn" data-act="saveList">${inList?T("Update in shortlist","شارٹ لسٹ میں اپ ڈیٹ کریں"):T("Save to shortlist","شارٹ لسٹ میں محفوظ کریں")}</button>${navigator.share?`<button type="button" class="btn ghost" data-act="share">${T("Share summary","خلاصہ بھیجیں")}</button>`:""}<button type="button" class="btn ghost" data-act="copy">${T("Copy summary","خلاصہ کاپی کریں")}</button></div><p class="note" id="copyMsg"></p>`;
+}
+function altPlan(){
+ const alt=S.g.exit==="keep"?"dryoff":"keep";const r2=simulate(S.a,{months:num(S.g.horizon)||24,exit:alt},RES.ins);const p2=priceAdvice(r2);
+ const lab=alt==="dryoff"?T("If you sell her when she dries off instead, the walk-away price would be","اگر آپ اسے خشک ہونے پر بیچ دیں تو آخری حد ہوگی"):T("If you keep her instead, the walk-away price would be","اگر آپ اسے رکھیں تو آخری حد ہوگی");
+ return `<div class="box"><b>${T("Other plan","دوسرا منصوبہ")}</b><br>${lab} <b>${fmt(p2.walk)}</b> (${T("gain","فائدہ")} ${fmt(r2.wealthEnd)}). ${T("Change the plan on step 6.","منصوبہ مرحلہ 6 پر بدلیں۔")}</div>`;
+}
+function sideHTML(){
+ const r=RES,p=PA,ins=r.ins;
+ return `<div class="panel verdict ${p.cls} sidep"><span class="tag">${tt(p.tag)}</span><p style="margin:8px 0 6px;font-size:13.5px">${tt(p.head)}</p>
+ <div class="row"><span>${T("Walk away above","اس سے اوپر چھوڑ دیں")}</span><b>${fmt(p.walk)}</b></div>
+ <div class="row"><span>${T("Aim to settle at","ہدف قیمت")}</span><b>${fmt(p.target)}</b></div>
+ <div class="row"><span>${T("Asking","مانگی گئی")}</span><b>${fmt(p.ask)}</b></div></div>
+ <div class="panel sidep"><div class="row" style="border:0"><span>${T("Check score","جانچ اسکور")}</span><b>${ins.pct}/100</b></div><div class="bar"><i style="width:${ins.pct}%"></i></div>
+ <div class="row"><span>${T("Red flags","سنگین نشانیاں")}</span><b class="${ins.flags.length?"no":""}">${ins.flags.length}</b></div>
+ <div class="row"><span>${T("Key checks missing","اہم جانچ باقی")}</span><b class="${ins.unknownKey.length?"mid":""}">${ins.unknownKey.length}</b></div>
+ <div class="row"><span>${T("Gain over","فائدہ")} ${nf(r.tEnd)} ${T("months","ماہ")}</span><b class="${r.wealthEnd<0?"no":"ok"}">${fmtK(r.wealthEnd)}</b></div>
+ <div class="row"><span>${T("Market reference","مارکیٹ حوالہ")}</span><b>${fmtK(r.marketRef)}</b></div>
+ <p class="note">${T("Updates as you fill in each step. Unchecked items lower the price.","ہر مرحلہ بھرنے پر بدلتا ہے۔ نہ جانچے نکات قیمت کم کرتے ہیں۔")}</p></div>`;
+}
+function renderMob(){
+ const m=$("mob");if(S.tab!=="check"){m.style.display="none";return}m.style.display="";
+ m.className=PA.cls;
+ m.innerHTML=`<div class="t"><b>${tt(PA.tag)}</b>${T("Walk away above","آخری حد")} ${fmtK(PA.walk)} · ${T("score","اسکور")} ${RES.ins.pct}</div><div class="b">${S.step>1?`<button type="button" class="btn ghost small" data-step="${S.step-1}">${T("←","→")}</button>`:""}${S.step<7?`<button type="button" class="btn small" data-step="${S.step+1}">${T("Next →","اگلا ←")}</button>`:`<button type="button" class="btn small" data-act="saveList">${T("Save","محفوظ")}</button>`}</div>`;
+}
+
+// ---------- compare tab ----------
+let CMP=[];
+function cmpCompute(){
+ const H=num(S.g.cmpH)||36,ex=S.g.cmpExit;
+ CMP=S.list.map((a,i)=>{const ins=inspect(a);const r=simulate(a,{months:H,exit:ex},ins);const p=priceAdvice(r);
+  const yrs=r.tEnd/12,cash12=r.mo.slice(0,12).reduce((s,m)=>s+m.net,0),cashYr=r.cum/Math.max(.5,yrs);
+  const sens=[-50,-25,0,25,50].map(d=>{const q=simulate(a,{months:H,exit:ex,dP:d},ins);return q.cum/Math.max(.5,q.tEnd/12)});
+  let lo=.1,hi=4;const f=s=>simulate(a,{months:H,exit:ex,ys:s},ins).ceiling-r.deal;let need=null;
+  if(f(hi)>=0){for(let k=0;k<22;k++){const mid=(lo+hi)/2;if(f(mid)>=0)hi=mid;else lo=mid;}need=num(a.yieldL)*hi;}
+  const tot=((r.cum+r.damNet+r.calvNet)/Math.max(1,r.outlay));const ann=tot>0?Math.pow(tot,12/r.tEnd)-1:-1;
+  return {a,i,ins,r,p,cash12,cashYr,roi:cashYr/r.outlay,sens,need,ann};
+ });
+}
+function renderCmp(){
+ const g=S.g;
+ $("app").innerHTML=`<div class="wrap1"><section class="panel tabbody"><h2>${T("Compare the animals you have checked","جانچے گئے جانوروں کا موازنہ")}</h2>
+ <div class="two"><div>${F("g.cmpH",T("Holding period","رکھنے کی مدت"),T("months, 12 to 60","ماہ، 12 تا 60"),'min="12" max="60" step="6"')}${F("g.budget",T("Total budget","کل بجٹ"),T("Rs, for the fixed-budget table","روپے، مقررہ بجٹ ٹیبل کے لیے"),'min="0" step="100000"')}</div>
+ <div>${SEG("g.cmpExit",T("Plan for each animal","ہر جانور کا منصوبہ"),[["keep",T("Keep","رکھیں")],["dryoff",T("Sell when she dries off","خشک ہونے پر بیچیں")]])}${F("g.reqRet",T("Return you want on your money","اپنی رقم پر مطلوبہ منافع"),T("% a year","% سالانہ"),'min="0" step="1"')}</div></div></section>
+ <div id="cmpOut">${cmpOut()}</div>
+ <section class="panel"><h2>${T("Quick add an animal","جلدی سے جانور شامل کریں")}</h2><p class="note" style="margin-top:0">${T("For a first look only: a quick-added animal has no checks, so its walk-away price carries the full risk cut. Open it in the checklist to inspect it.","صرف ابتدائی نظر کے لیے: جلدی شامل جانور کی جانچ نہیں ہوئی، اس لیے آخری حد پر پوری کٹوتی ہے۔ جانچ کے لیے اسے چیک لسٹ میں کھولیں۔")}</p>
+ <div class="grid3"><div class="f wide"><label for="qa_name">${T("Name","نام")}</label><input type="text" id="qa_name"></div>
+ <div class="f wide"><label for="qa_status">${T("Status","حالت")}</label><select id="qa_status"><option value="milk">${T("In milk","دودھ میں")}</option><option value="dry">${T("Dry and pregnant (vet confirmed)","خشک اور گابھن (ڈاکٹر کی تصدیق)")}</option><option value="heifer">${tt(PROF.heifer)} (${T("vet confirmed","ڈاکٹر کی تصدیق")})</option></select></div>
+ <div class="f wide"><label for="qa_parity">${T("Calvings so far","اب تک بیانے")}</label><input type="number" id="qa_parity" value="2" min="0" max="10"></div>
+ <div class="f wide"><label for="qa_dim">${T("Days since calving (if in milk)","بیانے کو دن (اگر دودھ میں)")}</label><input type="number" id="qa_dim" value="30" min="1"></div>
+ <div class="f wide"><label for="qa_y">${T("Milk L/day (now, or expected peak)","دودھ لیٹر/دن (ابھی، یا متوقع چوٹی)")}</label><input type="number" id="qa_y" value="${PROF.defYield}" min="0.5" step="0.5"></div>
+ <div class="f wide"><label for="qa_preg">${T("Months pregnant (0 = not)","کتنے ماہ کی گابھن (0 = نہیں)")}</label><input type="number" id="qa_preg" value="0" min="0" max="10"></div>
+ <div class="f wide"><label for="qa_price">${T("Asking price (Rs)","مانگی گئی قیمت (روپے)")}</label><input type="number" id="qa_price" value="${PROF.defPrice}" step="5000"></div></div>
+ <button type="button" class="btn" data-act="quickAdd">${T("Add to shortlist","شارٹ لسٹ میں شامل کریں")}</button></section></div>`;
+ drawCharts();
+}
+function cmpOut(){
+ cmpCompute();
+ if(!CMP.length)return `<section class="panel"><p>${T("Your shortlist is empty. Check an animal and press “Save to shortlist” on step 7, or quick add one below.","آپ کی شارٹ لسٹ خالی ہے۔ کسی جانور کی جانچ کر کے مرحلہ 7 پر “شارٹ لسٹ میں محفوظ کریں” دبائیں، یا نیچے جلدی شامل کریں۔")}</p></section>`;
+ const H=num(S.g.cmpH)||36,cols=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)"];
+ const best=CMP.reduce((b,x)=>x.r.wealthEnd>b.r.wealthEnd?x:b,CMP[0]),bestR=CMP.reduce((b,x)=>x.ann>b.ann?x:b,CMP[0]);
+ const name=x=>esc(x.a.name||T("Animal","جانور")+" "+(x.i+1));
+ const anySample=CMP.some(x=>x.a.sample);
+ let h=`<section class="panel verdict"><h2 style="margin-bottom:6px">${T("Result","نتیجہ")}</h2>
+ <p style="margin:4px 0"><b>${name(best)}</b> ${T("gives the biggest gain over","سب سے زیادہ فائدہ دیتی ہے،")} ${nf(H)} ${T("months","ماہ میں")}: ${fmt(best.r.wealthEnd)}.</p>
+ <p style="margin:4px 0"><b>${name(bestR)}</b> ${T("gives the best yearly return on the money spent","خرچ کی گئی رقم پر بہترین سالانہ منافع دیتی ہے")}: ${nf(bestR.ann*100)}%.</p>
+ <p style="margin:4px 0">${(()=>{const okk=CMP.filter(x=>x.r.deal<=x.r.ceiling).map(name);return okk.length?T("Worth the expected price at your "+nf(num(S.g.reqRet))+"% return: ","آپ کے "+nf(num(S.g.reqRet))+"% منافع پر متوقع قیمت کے لائق: ")+okk.join(", ")+".":T("None is worth its expected price at your "+nf(num(S.g.reqRet))+"% return. The maximum prices below show what to pay.","آپ کے "+nf(num(S.g.reqRet))+"% منافع پر کوئی بھی متوقع قیمت کے لائق نہیں۔ نیچے زیادہ سے زیادہ قیمتیں دیکھیں۔")})()}</p>
+ ${anySample?`<p class="note">${T("Animals marked “sample” are examples from your earlier tools. Remove them once you add your own.","“نمونہ” والے جانور آپ کے پچھلے ٹولز کی مثالیں ہیں۔ اپنے جانور شامل کرنے کے بعد انہیں ہٹا دیں۔")}</p>`:""}</section>`;
+ h+=`<div class="cards">${CMP.map((x,k)=>{const r=x.r,a=x.a;const st=a.status==="milk"?T(`lactation ${a.parity}, day ${a.dim}`,`دور ${a.parity}، دن ${a.dim}`):a.status==="dry"?T("dry, pregnant","خشک، گابھن"):tt(PROF.heifer);
+  return `<div class="card${x===best?" best":""}"><h3><i style="background:${cols[k%6]}"></i>${name(x)} ${a.sample?`<span class="pill">${T("sample","نمونہ")}</span>`:""}</h3>
+  <div class="sub">${nf(num(a.yieldL),1)} ${T("L/day","لیٹر/دن")} · ${st} · ${T("asking","مانگی")} ${fmt(num(a.price))}</div>
+  <div class="big${r.wealthEnd<0?" neg":""}">${fmt(r.wealthEnd)}</div><div class="sub">${T("gain over","فائدہ")} ${nf(r.tEnd)} ${T("months, after resale","ماہ، دوبارہ فروخت سمیت")}</div>
+  <div class="kv"><span>${T("Cash profit, first 12 months","پہلے 12 ماہ کا نقد منافع")}</span><b class="${x.cash12<0?"no":""}">${fmt(x.cash12)}</b></div>
+  <div class="kv"><span>${T("Cash return a year","سالانہ نقد منافع")}</span><b>${nf(x.roi*100)}%</b></div>
+  <div class="kv"><span>${T("Total return a year, with resale","کل سالانہ منافع، فروخت سمیت")}</span><b>${nf(x.ann*100)}%</b></div>
+  <div class="kv"><span>${T("Cash payback","نقد واپسی")}</span><b>${r.pay?r.pay+" "+T("months","ماہ"):T("not in period","مدت میں نہیں")}</b></div>
+  <div class="kv"><span>${T("Milk over the period","مدت میں دودھ")}</span><b>${L_(r.totL)}</b></div>
+  <div class="kv"><span>${T("Cost per litre","فی لیٹر لاگت")}</span><b>${r.totL?fmt(r.totCost/r.totL):"–"}</b></div>
+  <div class="kv"><span>${T("Calving interval","بیانے کا وقفہ")}</span><b>${r.ci||r.ciNext?nf(r.ci||r.ciNext)+" "+T("days","دن"):"–"}</b></div>
+  <div class="kv"><span>${T("Max price at","زیادہ سے زیادہ قیمت،")} ${nf(num(S.g.reqRet))}% ${T("return","منافع پر")}</span><b>${fmt(r.ceiling)}</b></div>
+  <div class="kv"><span>${T("Walk-away after checks","جانچ کے بعد آخری حد")} (${x.ins.pct}/100)</span><b>${fmt(x.p.walk)}</b></div>
+  <div class="kv"><span>${T("Expected price vs max price","متوقع بمقابلہ زیادہ سے زیادہ قیمت")}</span><b class="${r.ceiling>=r.deal?"ok":"no"}">${r.ceiling>=r.deal?"+":"−"}${fmt(Math.abs(r.ceiling-r.deal))}</b></div>
+  <div class="kv"><span>${T("Milk needed to be worth","اتنی قیمت کے لیے درکار دودھ")} ${fmtK(r.deal)}</span><b>${x.need?nf(x.need,1)+" "+T("L/day","لیٹر/دن"):T("not reachable","ممکن نہیں")}</b></div>
+  <div class="stepnav" style="margin-top:10px"><button type="button" class="btn small" data-act="open" data-i="${x.i}">${T("Open in checklist","چیک لسٹ میں کھولیں")}</button><button type="button" class="btn danger small" data-act="del" data-i="${x.i}">${T("Remove","ہٹائیں")}</button></div></div>`}).join("")}</div>`;
+ h+=`<section class="panel" style="margin-top:14px"><h2>${T("Daily milk over the holding period","رکھنے کی مدت میں روزانہ دودھ")}</h2><div class="fig"><canvas id="cc"></canvas></div>
+ <div class="legend">${CMP.map((x,k)=>`<span><i style="background:${cols[k%6]}"></i>${name(x)}</span>`).join("")}</div>
+ <p class="note">${T("Gaps are dry periods. Buffaloes and late-conceiving animals spend longer dry.","خالی جگہیں خشک مدت ہیں۔ بھینسیں اور دیر سے گابھن ہونے والے جانور زیادہ دیر خشک رہتے ہیں۔")}</p></section>`;
+ const Y=Math.ceil(H/12);
+ h+=`<section class="panel"><h2>${T("Running total after the purchase price","قیمتِ خرید کے بعد مجموعی حساب")}</h2><div class="scroll"><table><thead><tr><th>${T("After","بعد")}</th>${CMP.map(x=>`<th>${name(x)}</th>`).join("")}</tr></thead><tbody>
+ ${Array.from({length:Y},(_,y)=>`<tr><td>${T("Year","سال")} ${y+1}</td>${CMP.map(x=>{const mi=Math.min(x.r.mo.length,(y+1)*12)-1;const m=x.r.mo[mi];const v=mi===x.r.mo.length-1?m.wealth:m.cum-x.r.outlay;return `<td class="${v<0?"no":""}">${fmt(v)}</td>`}).join("")}</tr>`).join("")}
+ </tbody></table></div><p class="note">${T("Starts at minus the price and costs, adds cash each year, and adds her resale value and young stock in the last row only.","قیمت اور خرچ کو منفی سے شروع، ہر سال نقد جمع، اور آخری قطار میں جانور اور بچوں کی فروخت قیمت شامل۔")}</p></section>`;
+ h+=`<section class="panel"><h2>${T("Yearly cash profit if the milk price changes","دودھ کی قیمت بدلے تو سالانہ نقد منافع")}</h2><div class="scroll"><table><thead><tr><th>${T("Milk price","دودھ کی قیمت")}</th>${CMP.map(x=>`<th>${name(x)}</th>`).join("")}</tr></thead><tbody>
+ ${[-50,-25,0,25,50].map((d,j)=>`<tr><td>${fmt(num(S.bio.milkP)+d)}/${T("L","لیٹر")}${d?"":T(" (now)"," (ابھی)")}</td>${CMP.map(x=>`<td class="${x.sens[j]<0?"no":""}">${fmt(x.sens[j])}</td>`).join("")}</tr>`).join("")}
+ </tbody></table></div></section>`;
+ h+=`<section class="panel"><h2>${T("Fixed budget","مقررہ بجٹ")}: ${fmt(num(S.g.budget))}</h2><div class="scroll"><table><thead><tr><th></th>${CMP.map(x=>`<th>${name(x)}</th>`).join("")}</tr></thead><tbody>
+ <tr><td>${T("Animals you can buy","کتنے جانور خرید سکتے ہیں")}</td>${CMP.map(x=>`<td>${Math.floor(num(S.g.budget)/Math.max(1,x.r.outlay))}</td>`).join("")}</tr>
+ <tr><td>${T("Cash profit a year, all of them","سب کا سالانہ نقد منافع")}</td>${CMP.map(x=>{const c=Math.floor(num(S.g.budget)/Math.max(1,x.r.outlay));return `<td>${fmt(c*x.cashYr)}</td>`}).join("")}</tr>
+ <tr><td>${T("Gain over the period, all of them","مدت میں سب کا فائدہ")}</td>${CMP.map(x=>{const c=Math.floor(num(S.g.budget)/Math.max(1,x.r.outlay));return `<td>${fmt(c*x.r.wealthEnd)}</td>`}).join("")}</tr>
+ <tr><td>${T("Money left over","بچی ہوئی رقم")}</td>${CMP.map(x=>{const c=Math.floor(num(S.g.budget)/Math.max(1,x.r.outlay));return `<td>${fmt(num(S.g.budget)-c*x.r.outlay)}</td>`}).join("")}</tr>
+ </tbody></table></div><p class="note">${T("Whole animals only, at the expected price plus costs. It does not add extra labour, shed space or calving care for a larger herd, so check the count against your capacity.","صرف پورے جانور، متوقع قیمت اور خرچ پر۔ بڑے ریوڑ کے لیے اضافی مزدوری، شیڈ یا بیانے کی دیکھ بھال شامل نہیں، اس لیے تعداد اپنی گنجائش سے ملائیں۔")}</p></section>`;
+ return h;
+}
+
+// ---------- settings tab ----------
+function setPreview(){
+ // average calving interval across calving months, and curve totals
+ let s=0,n=0,mn=1e9,mx=0;for(let m=0;m<12;m++){const od=openDays(m,0,0,1,0);const ci=od.d+num(S.bio.gest);s+=ci;n++;mn=Math.min(mn,ci);mx=Math.max(mx,ci);}
+ const c1=curveFor(1),cN=curveFor(2);let t1=0,tN=0;for(let t=1;t<=num(S.bio.lact);t++){t1+=W(t,c1);tN+=W(t,cN);}
+ return `<div class="box ok">${T("With these settings","ان سیٹنگز کے ساتھ")}: ${T("calving interval","بیانے کا وقفہ")} <b>${nf(s/n)} ${T("days","دن")}</b> ${T("on average","اوسطاً")} (${nf(mn)}–${nf(mx)} ${T("by calving month","بیانے کے مہینے کے لحاظ سے")}); ${T("a normal lactation gives","عام دور میں دودھ")} <b>${nf(t1)} × ${T("peak","چوٹی")}</b> ${T("in the 1st lactation and","پہلے دور میں اور")} <b>${nf(tN)} × ${T("peak","چوٹی")}</b> ${T("later.","بعد میں۔")}</div>`;
+}
+function renderSet(){
+ let h=`<div class="wrap1"><section class="panel tabbody"><h2>${tt(PROF.name)}: ${T("biology, prices and where each number comes from","حیاتیات، قیمتیں اور ہر عدد کا ماخذ")}</h2>
+ <p class="note" style="margin-top:0">${T("Defaults are conservative for Lahore. Change any value; it is saved on this device. Sources are listed beside each number.","اندازے لاہور کے لحاظ سے محتاط ہیں۔ کوئی بھی عدد بدلیں؛ یہ اسی ڈیوائس پر محفوظ رہتا ہے۔ ہر عدد کے ساتھ ماخذ لکھا ہے۔")}</p>
+ <div class="stepnav" style="justify-content:flex-start"><button type="button" class="btn ghost" data-act="resetBio">${T("Reset to conservative defaults","محتاط اندازوں پر واپس جائیں")}</button>${SP==="cow"?`<button type="button" class="btn ghost" data-act="farmPlan">${T("Use my farm plan (12-month cycle)","میرا فارم پلان (12 ماہ کا چکر)")}</button>`:""}</div>
+ <div id="setPrev">${setPreview()}</div></section>`;
+ for(const [g,gl] of BIO_GROUPS){
+  h+=`<section class="panel"><h2>${tt(gl)}</h2>`;
+  if(g==="mkt"){h+=`<div class="grid3">${BIO.filter(b=>b.g==="mkt").map(b=>F("bio."+b.k,tt(b.l),tt(b.u),'min="0" step="any"')).join("")}</div><p class="note">${tt(MKT_SRC)} <span dir="ltr">${esc(BIO.find(b=>b.k==="hfac").s[SP])}</span></p></section>`;continue;}
+  h+=`<div class="scroll" style="max-height:none;border:0"><table class="set"><thead><tr><th>${T("Setting","سیٹنگ")}</th><th>${T("Value","عدد")}</th><th>${T("Unit","اکائی")}</th><th>${T("Where it comes from","ماخذ")}</th></tr></thead><tbody>`;
+  for(const b of BIO.filter(x=>x.g===g)){
+   if(b.arr){const lab=b.arr===12?MON.map(tt):Array.from({length:b.arr},(_,i)=>"#"+(i+1));
+    h+=`<tr><td colspan="3"><b>${tt(b.l)}</b> <span class="note">(${tt(b.u)})</span><div class="arr">${lab.map((l,i)=>`<div><label for="${idOf("bio."+b.k+"."+i)}">${l}</label><input type="number" id="${idOf("bio."+b.k+"."+i)}" data-p="bio.${b.k}.${i}" value="${esc(S.bio[b.k][i])}" min="0" max="150"></div>`).join("")}</div></td><td class="src" dir="ltr">${esc(b.s[SP])}</td></tr>`;continue;}
+   h+=`<tr><td><label for="${idOf("bio."+b.k)}">${tt(b.l)}</label></td><td><input type="number" id="${idOf("bio."+b.k)}" data-p="bio.${b.k}" value="${esc(S.bio[b.k])}" step="any" min="0"></td><td>${tt(b.u)}</td><td class="src" dir="ltr">${esc(b.s[SP])}</td></tr>`;
+  }
+  h+=`</tbody></table></div></section>`;
+ }
+ h+=`<section class="panel"><h2>${T("Money settings shared by all animals","تمام جانوروں کی مشترکہ رقم کی سیٹنگز")}</h2>${F("g.reqRet",T("Return you want on your money","اپنی رقم پر مطلوبہ منافع"),T("% a year: cost of money plus risk. Used to value what an animal earns you.","% سالانہ: رقم کی لاگت اور خطرہ۔ جانور کی کمائی کی قیمت لگانے میں استعمال۔"),'min="0" step="1"')}${F("g.exitPct",T("Dealer cut when you resell","دوبارہ فروخت پر ڈیلر کٹوتی"),T("% lost when selling her or her calves","% جو جانور یا بچے بیچنے پر کم ملتا ہے"),'min="0" step="0.5"')}
+ <div class="stepnav" style="justify-content:flex-start"><button type="button" class="btn danger" data-act="wipe">${T("Clear everything saved on this device","اس ڈیوائس پر محفوظ سب کچھ صاف کریں")}</button></div>
+ <p class="note">${T("Data stays in this browser only. It is not sent anywhere.","ڈیٹا صرف اسی براؤزر میں رہتا ہے۔ کہیں نہیں بھیجا جاتا۔")}</p></section></div>`;
+ $("app").innerHTML=h;
+}
+
+// ---------- charts ----------
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+const HOV={};
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,r=cv.getBoundingClientRect();if(!r.width)return null;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.direction="ltr";return{x,W:r.width,H:r.height}}
+function axes(c,pad,x0,x1,ymax,xOf,yOf,m0){
+ const {x,W,H}=c;x.font="11px IBM Plex Sans, system-ui, sans-serif";x.fillStyle=cssv("--mute");x.strokeStyle=cssv("--grid");x.lineWidth=1;
+ const step=ymax>30?10:ymax>12?5:2;x.textAlign="right";x.textBaseline="middle";
+ for(let v=0;v<=ymax+.01;v+=step){const py=yOf(v);x.beginPath();x.moveTo(pad.l,py);x.lineTo(W-pad.r,py);x.stroke();x.fillText(v+" L",pad.l-6,py);}
+ x.textAlign="center";x.textBaseline="top";const narrow=W<520;const span=(x1-x0)/DPM;const ev=span>30?6:span>14?3:narrow?3:2;
+ for(let m=Math.ceil(x0/DPM);m*DPM<=x1;m++){if(m%ev!==0)continue;const px=xOf(m*DPM);x.fillText((m===0?T("Buy","خرید"):T("M","ماہ ")+m),px,H-pad.b+6);if(!narrow&&m0!=null)x.fillText(mon(m0+m),px,H-pad.b+19);}
+}
+function drawLact(){
+ const cv=$("lc");if(!cv||!RES)return;const c=setupCanvas(cv);if(!c)return;const {x,W,H}=c;const r=RES;
+ const pad={l:46,r:14,t:16,b:36};const past=r.past,daily=r.daily,x0=-past.length,x1=daily.length;
+ const ymax=Math.max(5,Math.ceil(Math.max(...past,...daily.filter(v=>v!=null),1)*1.15/5)*5);
+ const xOf=d=>pad.l+(d-x0)/(x1-x0)*(W-pad.l-pad.r),yOf=v=>pad.t+(H-pad.t-pad.b)*(1-v/ymax);
+ x.clearRect(0,0,W,H);
+ const m0=num(S.a.month)%12;
+ if(num(S.bio.heat)>0){x.fillStyle=cssv("--hot");for(let d=x0;d<x1;d+=1){const mm=calM(m0,d);if(HEATW[mm]>0){x.globalAlpha=HEATW[mm];x.fillRect(xOf(d),pad.t,Math.max(1,xOf(d+1)-xOf(d))+.5,H-pad.t-pad.b);}}x.globalAlpha=1;}
+ x.fillStyle=cssv("--dry");for(const [a,b] of r.bands)x.fillRect(xOf(a),pad.t,xOf(b)-xOf(a),H-pad.t-pad.b);
+ axes(c,pad,x0,x1,ymax,xOf,yOf,m0);
+ // past
+ if(past.length){x.beginPath();x.moveTo(xOf(x0),yOf(0));past.forEach((v,i)=>x.lineTo(xOf(x0+i),yOf(v)));x.lineTo(xOf(0),yOf(0));x.closePath();x.fillStyle=cssv("--past");x.fill();
+  x.beginPath();past.forEach((v,i)=>i?x.lineTo(xOf(x0+i),yOf(v)):x.moveTo(xOf(x0+i),yOf(v)));x.setLineDash([4,4]);x.strokeStyle=cssv("--mute");x.lineWidth=2;x.stroke();x.setLineDash([]);}
+ // future
+ x.beginPath();let pen=false;daily.forEach((v,i)=>{if(v==null||v===0){pen=false;return}if(!pen){x.moveTo(xOf(i),yOf(v));pen=true}else x.lineTo(xOf(i),yOf(v))});x.strokeStyle=cssv("--acc");x.lineWidth=2.4;x.stroke();
+ // purchase line and calvings
+ x.strokeStyle=cssv("--warn");x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();x.moveTo(xOf(0),pad.t);x.lineTo(xOf(0),H-pad.b);x.stroke();x.setLineDash([]);
+ x.fillStyle=cssv("--ink");x.font="600 11px IBM Plex Sans, system-ui, sans-serif";x.textAlign="center";x.textBaseline="bottom";
+ for(const d of r.marks){x.strokeStyle=cssv("--acc");x.beginPath();x.moveTo(xOf(d),pad.t+12);x.lineTo(xOf(d),H-pad.b);x.stroke();x.fillText(T("Calves","بیانہ"),clamp(xOf(d),pad.l+20,W-pad.r-20),pad.t+11);}
+ HOV.lc={xOf,yOf,x0,x1,pad,W,H,ymax,data:d=>d<0?past[d-x0]:daily[d]};
+ if(HOV.lcAt!=null)hoverLine("lc",HOV.lcAt);
+}
+function hoverLine(id,px){
+ const h=HOV[id];if(!h)return;const cv=$(id);const x=cv.getContext("2d");
+ const d=Math.round(h.x0+(px-h.pad.l)/(h.W-h.pad.l-h.pad.r)*(h.x1-h.x0));if(d<h.x0||d>=h.x1)return;
+ const v=h.data(d);const X=h.xOf(d);x.strokeStyle=cssv("--ink");x.globalAlpha=.4;x.lineWidth=1;x.beginPath();x.moveTo(X,h.pad.t);x.lineTo(X,h.H-h.pad.b);x.stroke();x.globalAlpha=1;
+ const m=Math.floor(d/DPM)+1;const txt=(d<0?T("Before purchase","خریداری سے پہلے"):T("Month","ماہ")+" "+m+" · "+mon(calM(num(S.a.month)%12,d)))+": "+(v?nf(v,1)+" "+T("L/day","لیٹر/دن"):T("dry","خشک"));
+ x.font="600 12px IBM Plex Sans, system-ui, sans-serif";const tw=x.measureText(txt).width+14;const bx=clamp(X+8,h.pad.l,h.W-h.pad.r-tw);
+ x.fillStyle=cssv("--panel");x.strokeStyle=cssv("--line");x.fillRect(bx,h.pad.t,tw,22);x.strokeRect(bx,h.pad.t,tw,22);x.fillStyle=cssv("--ink");x.textAlign="left";x.textBaseline="middle";x.fillText(txt,bx+7,h.pad.t+11);
+ if(v){x.beginPath();x.arc(X,h.yOf(v),4,0,Math.PI*2);x.fillStyle=cssv("--acc");x.fill();}
+}
+function drawCmp(){
+ const cv=$("cc");if(!cv||!CMP.length)return;const c=setupCanvas(cv);if(!c)return;const {x,W,H}=c;
+ const cols=["--s1","--s2","--s3","--s4","--s5","--s6"].map(cssv);
+ const pad={l:46,r:14,t:16,b:24};const x1=Math.max(...CMP.map(z=>z.r.daily.length));
+ const ymax=Math.max(5,Math.ceil(Math.max(...CMP.map(z=>Math.max(...z.r.daily.filter(v=>v!=null),1)))*1.15/5)*5);
+ const xOf=d=>pad.l+d/x1*(W-pad.l-pad.r),yOf=v=>pad.t+(H-pad.t-pad.b)*(1-v/ymax);
+ x.clearRect(0,0,W,H);axes(c,pad,0,x1,ymax,xOf,yOf,null);
+ CMP.forEach((z,k)=>{x.beginPath();let pen=false;z.r.daily.forEach((v,i)=>{if(!v){pen=false;return}if(!pen){x.moveTo(xOf(i),yOf(v));pen=true}else x.lineTo(xOf(i),yOf(v))});x.strokeStyle=cols[k%6];x.lineWidth=2;x.stroke();});
+}
+function drawCharts(){drawLact();drawCmp();}
+
+// ---------- copy summary ----------
+function summaryText(){
+ const a=S.a,r=RES,p=PA,ins=r.ins;
+ const lines=[tt(PROF.title)+" · "+new Date().toLocaleDateString(),
+  T("Animal","جانور")+": "+(a.name||"–")+" · "+(a.status==="milk"?T("in milk, lactation ","دودھ میں، دور ")+a.parity+T(", day ","، دن ")+a.dim+", "+nf(num(a.yieldL),1)+" L/day":a.status==="dry"?T("dry, pregnant","خشک، گابھن"):tt(PROF.heifer)),
+  T("Asking","مانگی گئی")+": "+fmt(p.ask),
+  T("Verdict","فیصلہ")+": "+tt(p.tag),
+  T("Open at","پیشکش")+": "+fmt(p.open)+" · "+T("Aim for","ہدف")+": "+fmt(p.target)+" · "+T("Walk away above","آخری حد")+": "+fmt(p.walk),
+  T("Check score","جانچ اسکور")+": "+ins.pct+"/100 · "+T("Market reference","مارکیٹ حوالہ")+": "+fmt(r.marketRef),
+  T("Gain over","فائدہ")+" "+r.tEnd+" "+T("months","ماہ")+": "+fmt(r.wealthEnd)];
+ if(ins.flags.length)lines.push(T("Red flags","سنگین نشانیاں")+": "+ins.flags.map(tt).join(" | "));
+ lines.push(T("Conditions","شرائط")+": "+conditions().map(tt).join(" | "));
+ if(a.vet)lines.push(T("Vet","ڈاکٹر")+": "+a.vet);if(a.notes)lines.push(T("Notes","نوٹس")+": "+a.notes);
+ return lines.join("\n");
+}
+
+// ---------- events ----------
+document.addEventListener("input",e=>{
+ const t=e.target;if(!t.dataset||!t.dataset.p)return;if(t.tagName==="SELECT")return;
+ set(t.dataset.p,t.dataset.t==="s"?t.value:num(t.value));refresh();
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.tagName!=="SELECT"||!t.dataset.p)return;set(t.dataset.p,t.dataset.t==="n"?num(t.value):t.value);render();});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="langBtn"){LANG=LANG==="ur"?"en":"ur";try{localStorage.setItem("dairyBuy.lang",LANG)}catch(_){}render();return}
+ if(b.dataset.tab){S.tab=b.dataset.tab;render();window.scrollTo({top:0});return}
+ if(b.dataset.step){S.step=+b.dataset.step;render();const sb=$("stepBox");if(sb&&window.scrollY>sb.offsetTop)window.scrollTo({top:Math.max(0,sb.offsetTop-70)});return}
+ if(b.dataset.seg){let v=b.dataset.v;if(b.dataset.t==="n")v=num(v);set(b.dataset.seg,v);
+  if(b.dataset.seg==="a.status"){if(v!=="milk"&&S.a.preg==="open"){S.a.preg="vet";if(!num(S.a.pregMo))S.a.pregMo=6;}}
+  if(b.dataset.seg==="a.preg"&&v!=="open"&&!num(S.a.pregMo))S.a.pregMo=3;
+  render();return}
+ if(b.dataset.chk){S.a.checks[b.dataset.chk]=b.dataset.v;render();return}
+ const act=b.dataset.act;if(!act)return;
+ if(act==="new"){S.a=newAnimal();S.step=1;render();window.scrollTo({top:0});}
+ else if(act==="saveList"){const c=JSON.parse(JSON.stringify(S.a));delete c.sample;const i=S.list.findIndex(x=>x.id===c.id);if(i>=0)S.list[i]=c;else S.list.push(c);render();const m=$("copyMsg");if(m)m.textContent=T("Saved to your shortlist.","شارٹ لسٹ میں محفوظ ہو گیا۔");}
+ else if(act==="copy"){const txt=summaryText();const done=()=>{const m=$("copyMsg");if(m)m.textContent=T("Summary copied. Paste it into WhatsApp or notes.","خلاصہ کاپی ہو گیا۔ واٹس ایپ یا نوٹس میں پیسٹ کریں۔")};
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(_){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();}
+ else if(act==="share"){navigator.share({title:tt(PROF.title),text:summaryText()}).catch(()=>{});}
+ else if(act==="instHide"){try{localStorage.setItem("dairyBuy.instHide","1")}catch(_){}const d=$("inst");if(d)d.remove();}
+ else if(act==="reload"){location.reload();}
+ else if(act==="open"){const it=S.list[+b.dataset.i];if(it){S.a=newAnimal(JSON.parse(JSON.stringify(it)));S.tab="check";S.step=1;render();window.scrollTo({top:0});}}
+ else if(act==="del"){S.list.splice(+b.dataset.i,1);render();}
+ else if(act==="quickAdd"){const g=id=>$(id).value;const st=g("qa_status");const pm=num(g("qa_preg"));
+  const a=newAnimal({name:g("qa_name")||T("Animal","جانور")+" "+(S.list.length+1),status:st,parity:Math.max(st==="heifer"?0:1,Math.round(num(g("qa_parity")))),dim:Math.max(1,num(g("qa_dim"))),yieldL:Math.max(.5,num(g("qa_y"))),price:num(g("qa_price")),pregMo:st==="milk"?pm:Math.max(1,pm||6),preg:st==="milk"?(pm>0?"vet":"open"):"vet"});
+  S.list.push(a);render();}
+ else if(act==="resetBio"){S.bio=bioDefaults();render();}
+ else if(act==="farmPlan"){Object.assign(S.bio,FARM_PLAN);render();}
+ else if(act==="wipe"){try{localStorage.removeItem(KEY)}catch(_){}S=defaultState();render();}
+});
+function bindHover(){
+ document.addEventListener("pointermove",e=>{if(e.target.id!=="lc")return;const r=e.target.getBoundingClientRect();HOV.lcAt=e.clientX-r.left;drawLact();});
+ document.addEventListener("pointerleave",e=>{if(e.target.id==="lc"){HOV.lcAt=null;drawLact();}},true);
+}
+const RO=new ResizeObserver(()=>drawCharts());
+RO.observe(document.body);
+bindHover();
+try{const l=localStorage.getItem("dairyBuy.lang");if(l==="ur")LANG="ur";}catch(e){}
+load();render();
+if(APP){
+ const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ let hide=false;try{hide=localStorage.getItem("dairyBuy.instHide")==="1"}catch(_){}
+ if(ios&&!standalone&&!hide){const d=document.createElement("div");d.id="inst";d.className="inst";
+  d.innerHTML=`<div><b>${T("Install this as an app","اسے ایپ کی طرح انسٹال کریں")}</b>${T("In Safari tap ⋯ (More), then Share, then Add to Home Screen. Keep Open as Web App on, then tap Add.","سفاری میں ⋯ (مزید) دبائیں، پھر شیئر، پھر Add to Home Screen۔ Open as Web App آن رکھیں اور Add دبائیں۔")}</div><button type="button" class="btn ghost small" data-act="instHide" aria-label="${T("Close","بند کریں")}">✕</button>`;
+  document.body.insertBefore(d,$("app"));}
+ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||$("upd"))return;const u=document.createElement("button");u.type="button";u.id="upd";u.className="upd";u.dataset.act="reload";u.textContent=T("A new version is ready. Tap to refresh.","نیا ورژن تیار ہے۔ تازہ کرنے کے لیے دبائیں۔");document.body.appendChild(u);});
+ }
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+}
+
+}
+</script>
+</body>
+</html>

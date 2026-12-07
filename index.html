@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0f5c4d">
+<title>Animal purchase check</title>
+<link rel="apple-touch-icon" href="cow.png">
+<link rel="icon" type="image/png" href="cow.png">
+<style>
+:root{--bg:#eef3f0;--panel:#fff;--ink:#14261f;--mute:#5b6e66;--line:#cfdad4;--acc:#0f5c4d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a16;--panel:#16251f;--ink:#e6f0eb;--mute:#93a79d;--line:#2b3f37;--acc:#5fd1b3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+h1{font-size:26px;line-height:1.2;margin:4px 0 6px}
+p{margin:0 0 14px;color:var(--mute)}
+.ur{font-family:"Noto Nastaliq Urdu",system-ui,sans-serif;direction:rtl;text-align:right;line-height:2;font-size:16px}
+a.card{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.card:active{opacity:.7}
+a.card img{width:72px;height:72px;border-radius:17px;flex:none}
+a.card b{display:block;font-size:19px}
+a.card span{color:var(--mute);font-size:15px}
+ol{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 36px;margin:18px 0 10px}
+li{margin:6px 0}
+h2{font-size:18px;margin:22px 0 4px}
+small{color:var(--mute);display:block;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Animal purchase check</h1>
+<p>Check an animal step by step at the seller's, see what she can earn, and get the price to offer.</p>
+<p class="ur">بیچنے والے کے پاس جانور کو قدم بہ قدم جانچیں اور پیشکش کی قیمت لیں۔</p>
+<a class="card" href="cow/"><img src="cow.png" alt=""><div><b>Crossbred cow</b><span>کراس بریڈ گائے</span></div></a>
+<a class="card" href="buffalo/"><img src="buffalo.png" alt=""><div><b>Buffalo</b><span>نیلی راوی بھینس</span></div></a>
+<h2>Put it on your Home Screen</h2>
+<ol>
+<li>Tap <b>Crossbred cow</b> or <b>Buffalo</b> above.</li>
+<li>In Safari tap <b>⋯</b> (More), then <b>Share</b>.</li>
+<li>Tap <b>Add to Home Screen</b>. If you don't see it, scroll down and tap <b>Edit Actions</b> to add it.</li>
+<li>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</li>
+</ol>
+<p>Do it once for each animal type. Each gets its own icon, opens full screen and works without signal.</p>
+<small>What you enter stays on your phone only. Nothing is sent anywhere.</small>
+</main>
+</body>
+</html>
